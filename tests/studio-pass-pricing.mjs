@@ -4,14 +4,16 @@ import vm from 'node:vm';
 import * as passPricing from '../lib/studioPassPricing.js';
 import {createWebsiteCheckout} from '../lib/onsiteCheckout.js';
 const now=Date.parse('2026-11-17T12:00:00Z');
-const pricing={...passPricing,studioPassComparisonPrice:(h,r)=>passPricing.studioPassComparisonPrice(h,r,now)};
+import * as offer from '../lib/recordingOffer.js';
+const cutoff=offer.RECORDING_OFFER_END_MS;
+const pricing=passPricing;
 for(const h of [4,5,6,7,8]){
- assert.equal(passPricing.studioPassPrice(h),h*3500);
- assert.equal(pricing.studioPassComparisonPrice(h,5000),h*4000);
- assert.equal(passPricing.studioPassComparisonPrice(h,5000,Date.parse('2026-12-01T00:00:00Z')),h*5000);
+ assert.equal(passPricing.studioPassPrice(h,cutoff-1),h*3500);
+ assert.equal(pricing.studioPassComparisonPrice(h,cutoff-1),h*4000);
+ assert.equal(passPricing.studioPassComparisonPrice(h,cutoff),h*5000);
 }
 for(const h of [0,3,9,4.5,'bad'])assert.throws(()=>passPricing.studioPassPrice(h));
-async function checkout(path,body){
+async function checkout(path,body, at=now){
  const calls={};
  const customer={id:'customer',email:'test@example.com',full_name:'Test'};
  const db={from(table){
@@ -26,6 +28,7 @@ async function checkout(path,body){
   paymentMethodDomains:{list:async()=>({data:[{id:'pmd_test',enabled:true,apple_pay:{status:'active'}}]})}};
  const modules={
  '../../../../lib/studioPassPricing':pricing,
+ '../../../../lib/recordingOffer':offer,
  '../../../../lib/onsiteCheckout':{createWebsiteCheckout},
  '../../../../lib/publicFormGuard':{publicFormGuard:async()=>null},
  'next/server':{NextResponse:{json:(data,options={})=>({data,status:options.status||200})}},
@@ -36,7 +39,8 @@ async function checkout(path,body){
  '../../../../lib/studioSettings':{getStudioSettings:async()=>({studioHourlyPricePence:5000})},
  '../../../../lib/customerAuth':{getCustomerContext:async()=>({customer})}
  };
- const context=vm.createContext({console,Date,process,URL});
+ const clock=class extends Date { static now(){return at;} };
+ const context=vm.createContext({console,Date:clock,process,URL});
  const mod=new vm.SourceTextModule(readFileSync(new URL(path,import.meta.url),'utf8'),{context});
  await mod.link(name=>{assert.ok(modules[name],name);const exports=modules[name];return new vm.SyntheticModule(Object.keys(exports),function(){for(const[k,v]of Object.entries(exports))this.setExport(k,v)},{context})});await mod.evaluate();
  const req={url:'https://silkcrayon.com/api/store/checkout',headers:new Headers({origin:'https://silkcrayon.com'}),json:async()=>({...body}),clone(){return this}};
@@ -67,5 +71,17 @@ try{
  }
  const invalid=await checkout('../app/api/store/checkout/route.js',{kind:'studio_pass',hours:3});
  assert.equal(invalid.response.status,400);assert.equal(invalid.calls.stripe,undefined);
+ for(const route of ['../app/api/store/checkout/route.js','../app/api/customer/packages/route.js']){
+  const data={kind:'studio_pass',hours:8,buyerName:'Test',buyerEmail:'test@example.com',amount:1};
+  const closing=await checkout(route,data,cutoff-1);
+  assert.equal(closing.response.status,409);
+  assert.equal(closing.calls.stripe,undefined);
+  const after=await checkout(route,data,cutoff);
+  assert.equal(after.response.status,200);
+  assert.equal(after.calls.stripe.line_items[0].price_data.unit_amount,40000);
+  assert.equal(after.calls.payment.discount_amount_pence,0);
+  const earlier=await checkout(route,data,cutoff-32*60_000);
+  assert.ok(earlier.calls.stripe.expires_at <= cutoff/1000);
+ }
  console.log('Pass prices: all sizes, hosted/card/wallet checkout, portal, exact savings, expiry comparison, invalid hours and unchanged gift/pack prices passed.');
 }finally{if(old===undefined)delete process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY;else process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=old;}

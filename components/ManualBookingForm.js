@@ -3,6 +3,9 @@ import {useEffect,useMemo,useState} from 'react';
 import {useRouter} from 'next/navigation';
 import ArtistSearchSelect from './ArtistSearchSelect';
 import {hasSessionStarted} from '../lib/pastBookings';
+import {recordingPrice} from '../lib/recordingOffer';
+import {SERVICES} from '../lib/services';
+import {useStudioPricingClock} from './useStudioPricingClock';
 import {formatUkDate} from '../lib/dates';
 
 function addMinutes(time,mins){
@@ -20,10 +23,11 @@ function readDraft(){
 }
 function clearDraft(){try{localStorage.removeItem(DRAFT_KEY)}catch{}}
 
-export default function ManualBookingForm({customers=[],engineers=[],hourlyPrice=50,initialProject=null}){
+export default function ManualBookingForm({customers=[],engineers=[],hourlyPrice=50,initialProject=null,pricingNow}){
  customers=Array.isArray(customers)?customers:[];
  engineers=Array.isArray(engineers)?engineers:[];
  const router=useRouter();
+ const now=useStudioPricingClock(pricingNow);
  const projectMode=Boolean(initialProject?.id);
  const [customerId,setCustomerId]=useState(initialProject?.customer_id||'');
  const [serviceSlug,setServiceSlug]=useState(projectMode?(initialProject.project_type==='dry-hire'?'dry-hire':initialProject.project_type==='music'?'vocal-recording':initialProject.project_type==='spoken-word'?'voiceover':'podcast-recording'):'vocal-recording');
@@ -80,7 +84,7 @@ export default function ManualBookingForm({customers=[],engineers=[],hourlyPrice
    }));
   }catch{}
  },[draftReady,projectMode,customerId,serviceSlug,date,start,hours,amount,engineerUserId,paymentMode,partialPaidAmount,partialPaidMethod,balanceReminderDate,balancePaymentUrl,notes,policyConfirmed,dryHireConfirmed,dryHireIdRequired]);
- const rate=projectMode?0:(serviceSlug==='dry-hire'?40:Number(hourlyPrice||50));
+ const defaultAmount=h=>projectMode?0:serviceSlug==='dry-hire'?h*SERVICES['dry-hire'].hourlyPence/100:recordingPrice(h*60,hourlyPrice*100,now)/100;
  const numericHours=Number(hours);
  const numericAmount=Number(amount||0);
  const numericPartial=Number(partialPaidAmount||0);
@@ -90,14 +94,14 @@ export default function ManualBookingForm({customers=[],engineers=[],hourlyPrice
  function changeHours(v){
   setHours(v);
   const h=Number(v);
-  if(Number.isFinite(h)&&h>=(serviceSlug==='dry-hire'?2:.5)&&h<=8)setAmount(String(Math.round(h*rate*100)/100));
+  if(Number.isFinite(h)&&h>=(serviceSlug==='dry-hire'?2:.5)&&h<=8)setAmount(String(defaultAmount(h)));
  }
  function normaliseHours(){
   let h=Number(hours);
   if(!Number.isFinite(h))h=1;
   h=Math.max(serviceSlug==='dry-hire'?2:.5,Math.min(8,Math.round(h*2)/2));
   setHours(String(h));
-  setAmount(projectMode?'0':String(Math.round(h*rate*100)/100));
+  setAmount(projectMode?'0':String(defaultAmount(h)));
  }
  function changeRemainingBalance(v){
   const remaining=Number(v);

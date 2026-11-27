@@ -1,4 +1,4 @@
-import {recordingOfferEligible,recordingOfferPrice} from "../../../lib/recordingOffer";
+import {recordingOfferEligible,recordingOfferPrice,standardStudioHourlyPence,discountedCheckoutClosing,RECORDING_OFFER_END_MS,PRICING_TRANSITION_MESSAGE} from "../../../lib/recordingOffer";
 import {createWebsiteCheckout} from '../../../lib/onsiteCheckout';
 import {getCustomerContext} from '../../../lib/customerAuth';
 import {programmeSlotAllowed,programmeRate} from '../../../lib/supportedArtists';
@@ -83,19 +83,22 @@ export async function POST(request) {
       await db.from("crm_contacts").upsert({customer_id:customer.id,full_name:customer.full_name,email,phone:customer.phone,source:'Booking',marketing_status:'subscribed',marketing_consent:true,email_signup_discount_available:rewardAvailableBefore||newlyJoiningEmailList,updated_at:new Date().toISOString()},{onConflict:'email'});
     }
     const commercial=await getStudioSettings();
-    const listPricePence = service.slug==="vocal-recording"?Math.round(duration/60*commercial.studioHourlyPricePence):service.slug==="full-day"?commercial.fullDayPricePence:priceFor(service,duration);
+    const priceNow = Date.now();
+    const listPricePence = service.slug==="vocal-recording"?Math.round(duration/60*standardStudioHourlyPence(commercial.studioHourlyPricePence,priceNow)):service.slug==="full-day"?commercial.fullDayPricePence:priceFor(service,duration);
     let promotion=programme||service.slug==='system-test'||!String(body.promotionCode||'').trim()?null:await getPromotionFor(service.slug,duration,body.promotionCode);
     if(promotion && promotion.code?.toUpperCase()!==String(body.promotionCode).trim().toUpperCase())promotion=null;
-    if(promotion?.code?.toUpperCase()==='RELAUNCH40'&&(service.slug!=='vocal-recording'||duration<120))promotion=null;
+    if(promotion?.code?.toUpperCase()==='RELAUNCH40'&&(!recordingOfferEligible(service.slug,duration,priceNow)))promotion=null;
     if(String(body.promotionCode||'').trim()&&!promotion)return NextResponse.json({error:'This discount code is invalid or not eligible for this session.'},{status:400});
     if(promotion?.usage_limit_per_customer){
       const {count}=await db.from('bookings').select('id',{count:'exact',head:true}).eq('customer_id',customer.id).eq('promotion_id',promotion.id).in('status',['pending','confirmed','completed']);
       if(Number(count||0)>=Number(promotion.usage_limit_per_customer)) return NextResponse.json({error:'This discount code has reached its usage limit.'},{status:400});
     }
-    const offerEligible=!programme&&!promotion&&recordingOfferEligible(service.slug,duration);
+    const offerEligible=!programme&&!promotion&&recordingOfferEligible(service.slug,duration,priceNow);
+    const cutoffApplies=offerEligible||promotion?.code?.toUpperCase()==='RELAUNCH40';
+    if(cutoffApplies&&discountedCheckoutClosing())return NextResponse.json({error:PRICING_TRANSITION_MESSAGE},{status:409});
     const rewardApplied=!programme&&!promotion&&!offerEligible&&rewardAvailableBefore&&service.slug!=='system-test';
-    let amountPence = programme?Math.round(duration/60*programmeRate(programme)):promotion?(promotion.code?.toUpperCase()==='RELAUNCH40'?Math.round(duration/60*4000):Number(promotion.offer_price_pence)):(offerEligible?recordingOfferPrice(duration):(rewardApplied?Math.max(30,Math.round(listPricePence*0.95)):listPricePence));
-    const holdExpires = new Date(Date.now() + 30 * 60 * 1000).toISOString();
+    let amountPence = programme?Math.round(duration/60*programmeRate(programme)):promotion?(promotion.code?.toUpperCase()==='RELAUNCH40'?recordingOfferPrice(duration):Number(promotion.offer_price_pence)):(offerEligible?recordingOfferPrice(duration):(rewardApplied?Math.max(30,Math.round(listPricePence*0.95)):listPricePence));
+    const holdExpires = new Date((cutoffApplies ? Math.min(RECORDING_OFFER_END_MS,Date.now()+31*60_000) : Date.now()+31*60_000)).toISOString();
     const { data: reservedId, error: bookingError } = await db.rpc(programme?"reserve_supported_booking_v2":"reserve_booking", programme?{
       p_expected_rate_pence:programmeRate(programme),p_membership_id:programme.id,p_customer_id:customer.id,p_booking_date:body.date,p_start_time:body.start,p_end_time:body.end,p_duration_minutes:duration,p_genre:body.genre?.trim()||null,p_notes:developmentContext||null,p_harmful_music_policy_accepted:true
     }:{
@@ -152,6 +155,10 @@ export async function POST(request) {
     const tag=(v,n)=>String(v||'').trim().slice(0,n)||null;
     const stripe = getStripe();
     const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || new URL(request.url).origin;
+    if(cutoffApplies&&Date.now()>=RECORDING_OFFER_END_MS-30*60_000){
+      await db.from('bookings').update({status:'cancelled',hold_expires_at:null}).eq('id',booking.id).eq('status','pending');
+      return NextResponse.json({error:PRICING_TRANSITION_MESSAGE},{status:409});
+    }
     const {session,response:checkoutResponse}=await createWebsiteCheckout(stripe,{
       allow_promotion_codes: false,
       mode: "payment",
@@ -162,7 +169,7 @@ export async function POST(request) {
       line_items: [{ quantity: 1, price_data: { currency: "gbp", unit_amount: amountPence, product_data: { name: `Silkcrayon — ${programme?"Supported Artist · Studio session":service.name}${promotion?` · ${promotion.name}`:(rewardApplied?' · 5% email reward':'')}`, description: `${body.date} · ${body.start}–${body.end} · Cardiff Bay${promotion?` · ${promotion.name}`:(rewardApplied?' · 5% email-list reward applied':'')}` } } }],
       success_url: `${baseUrl}/booking/success?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: programme?`${baseUrl}/account/supported-artists?cancelled=1`:`${baseUrl}/booking?cancelled=1`,
-      expires_at: Math.floor(Date.now()/1000) + 30*60,
+      expires_at: cutoffApplies ? Math.min(RECORDING_OFFER_END_MS/1000, Math.ceil(Date.now()/1000)+31*60) : Math.ceil(Date.now()/1000)+31*60,
     },{onsite:body.checkoutMode==='onsite',origin:request.headers.get('origin')||new URL(request.url).origin});
     await db.from("bookings").update({ stripe_checkout_session_id: session.id }).eq("id", booking.id);
     if(tracked){

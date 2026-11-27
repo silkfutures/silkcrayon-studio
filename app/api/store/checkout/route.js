@@ -1,3 +1,4 @@
+import {recordingOfferActive,standardStudioHourlyPence,discountedCheckoutClosing,RECORDING_OFFER_END_MS,PRICING_TRANSITION_MESSAGE} from '../../../../lib/recordingOffer';
 import {studioPassPrice,studioPassComparisonPrice} from "../../../../lib/studioPassPricing";
 import {createWebsiteCheckout} from '../../../../lib/onsiteCheckout';
 import {publicFormGuard} from "../../../../lib/publicFormGuard";
@@ -71,8 +72,11 @@ export async function POST(req){
    if(tableError)return NextResponse.json({error:"Studio Pass setup is incomplete. Please contact the studio before purchasing."},{status:503});
   }
   const pricing=await getStudioSettings();
-  const listAmount=kind==="studio_pass"?studioPassComparisonPrice(hours,pricing.studioHourlyPricePence):Math.round(hours*pricing.studioHourlyPricePence);
-  const amount=kind==="relaunch40"?8000:kind==="relaunch"?Number(relaunch.offer_price_pence):kind==="project_pass"?22500:kind==="studio_pass"?studioPassPrice(hours):listAmount;
+  const priceNow=Date.now();
+  const cutoffApplies=kind==="studio_pass"&&recordingOfferActive(priceNow);
+  if(cutoffApplies&&discountedCheckoutClosing(priceNow))return NextResponse.json({error:PRICING_TRANSITION_MESSAGE},{status:409});
+  const listAmount=kind==="studio_pass"?studioPassComparisonPrice(hours,priceNow):Math.round(hours*standardStudioHourlyPence(pricing.studioHourlyPricePence,priceNow));
+  const amount=kind==="relaunch40"?8000:kind==="relaunch"?Number(relaunch.offer_price_pence):kind==="project_pass"?22500:kind==="studio_pass"?studioPassPrice(hours,priceNow):listAmount;
   const description=kind==="gift"
    ? `${hours} studio hour${hours===1?"":"s"} — gift from ${buyerName}`
    :kind==="relaunch40"?"2 studio hours — RELAUNCH40":kind==="relaunch"
@@ -103,6 +107,7 @@ export async function POST(req){
     :kind==="project_pass"?"6 prepaid studio hours, engineer included — book later":kind==="studio_pass"?"Engineer included. Sessions must take place within 30 calendar days of payment; unused hours expire.": `${hours} prepaid studio hours — choose your sessions later`;
 
   const {session,response:checkoutResponse}=await createWebsiteCheckout(stripe,{
+   ...(cutoffApplies?{expires_at:Math.min(RECORDING_OFFER_END_MS/1000,Math.ceil(Date.now()/1000)+31*60)}:{}),
    mode:"payment",invoice_creation:{enabled:true},customer_email:buyerEmail,
    client_reference_id:payment.id,
    metadata:{

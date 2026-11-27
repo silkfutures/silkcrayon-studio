@@ -1,3 +1,4 @@
+import {STANDARD_STUDIO_HOURLY_PENCE} from '../../../../lib/recordingOffer';
 import {NextResponse} from 'next/server';
 import {getStaffContext} from '../../../../lib/auth';
 import {getAdminDb} from '../../../../lib/supabase';
@@ -58,7 +59,7 @@ export async function POST(req){
   // Six-month lead incentive; repeat sessions from the same introduced customer qualify.
   const qualifies=introduced&&Date.now()-new Date(customer.created_at).getTime()<183*24*60*60*1000;
   const engineerFeePence=hours*(qualifies?2500:2000);
-  const amountPence=hours*5000; // Never accept prices or fee rates from the client.
+  const amountPence=hours*STANDARD_STUDIO_HOURLY_PENCE; // Never accept prices or fee rates from the client.
   const end=hhmm(minutes+hours*60);
   const expiry=new Date(Date.now()+23*60*60*1000);
   const {data:id,error:reserveError}=await db.rpc('reserve_booking',{

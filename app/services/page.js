@@ -3,7 +3,7 @@ import SiteFooter from "../../components/SiteFooter";
 import SiteHeader from "../../components/SiteHeader";
 import { getStudioSettings } from "../../lib/studioSettings";
 import { recordingRateLabel, dryHireRate, voiceoverRate } from "../../lib/publicRates";
-import { STUDIO_PASS_HOURLY_PENCE } from "../../lib/studioPassPricing";
+import { studioPassHourlyPence } from "../../lib/studioPassPricing";
 import { formatGBP } from "../../lib/services";
 import styles from "./services.module.css";
 
@@ -20,7 +20,7 @@ export default async function Services() {
     ["Vocal recording", "Record with an engineer. Mixing and mastering are included within your session.", recordingRateLabel(pricing.studioHourlyPricePence), "/booking?service=vocal-recording", "Book vocals"],
     ["Studio dry hire", "Run your own session or bring your engineer.", `${dryHireRate}/hour · 2-hour minimum`, "/dry-hire-cardiff", "View dry hire"],
     ["Voiceover & narration", "Record speech or audiobook narration with an engineer. WAV files included. Editing is quoted separately.", `${voiceoverRate}/hour`, "/booking?service=voiceover", "Book voiceover"],
-    ["Studio hour pass", "Spread 4–8 prepaid recording hours across visits within 30 days. Engineer included.", `${formatGBP(STUDIO_PASS_HOURLY_PENCE)}/hour`, "/studio-pass", "Choose a pass"]
+    ["Studio hour pass", "Spread 4–8 prepaid recording hours across visits within 30 days. Engineer included.", `${formatGBP(studioPassHourlyPence())}/hour`, "/studio-pass", "Choose a pass"]
   ];
   const projects = [
     ["Mixing & mastering", "Send your track and a reference so we can quote for the work it needs.", "Quote per track", "/mix-request", "Send your track"],

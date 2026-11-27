@@ -7,15 +7,17 @@ export const dynamic="force-dynamic";
 function t(v){return String(v||"").slice(0,5)}
 
 export default async function Success({searchParams}){
- const {session_id}=await searchParams;let b=null,first=false,paid=false;
+ const {session_id}=await searchParams;let b=null,first=false,paid=false,balancePaid=false;
  if(session_id){try{
   const session=await getStripe().checkout.sessions.retrieve(session_id),id=session.metadata?.booking_id;
-  if(session.payment_status==="paid"&&id){
+  if(session.payment_status==="paid"&&session.metadata?.payment_kind==='session_price_adjustment')balancePaid=true;
+  if(session.payment_status==="paid"&&id&&!balancePaid){
    const db=getAdminDb();const {data}=await db.from("bookings").select("*,customers(full_name,email,artist_name)").eq("id",id).single();
    if(data?.payment_status==="paid"&&["confirmed","completed"].includes(data.status)&&data.stripe_checkout_session_id===session.id){b=data;paid=true;}
    if(data?.customer_id){const {count}=await db.from("bookings").select("id",{count:"exact",head:true}).eq("customer_id",data.customer_id).in("status",["confirmed","completed"]);first=(count||0)<=1;}
   }
  }catch{}}
+ if(balancePaid)return <main className="successPage"><div className="successWrap"><h1>Payment received.</h1><p className="successLead">Your session balance payment was received.</p><Link className="button primary" href="/account">Open My Studio →</Link></div></main>;
  const maps=process.env.STUDIO_MAP_URL||"https://www.google.com/maps/search/?api=1&query=Silkcrayon+Studios+Cardiff+Bay";
  return <main className="successPage"><div className="successWrap">
   <p className="eyebrow">Booking status</p><h1>{paid ? "You’re booked in." : "Awaiting confirmation"}</h1>

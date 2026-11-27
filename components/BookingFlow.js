@@ -1,7 +1,7 @@
 "use client";
 import {dryHireRate, voiceoverRate, recordingRateLabel} from "../lib/publicRates";
 import {SERVICES, priceFor} from "../lib/services";
-import {recordingOfferEligible,recordingOfferPrice} from "../lib/recordingOffer";
+import {recordingOfferEligible,standardStudioHourlyPence,recordingOfferPrice} from "../lib/recordingOffer";
 import OnsiteCheckout from './OnsiteCheckout';
 import FormProtection from './FormProtection';
 
@@ -65,7 +65,7 @@ function recordBookingStep(eventName,service){
  }catch{}
 }
 
-export default function BookingFlow({promotions=[],pricing={}}) {
+export default function BookingFlow({promotions=[],pricing={},pricingNow}) {
   const params = useSearchParams();
   const showTest = params.get("test") === "1";
   const requestedService=params.get("service");
@@ -216,8 +216,8 @@ export default function BookingFlow({promotions=[],pricing={}}) {
 
   const checkoutReady = Boolean(slot && detailsReady);
   const money=p=>`£${(Number(p||0)/100).toFixed(Number(p||0)%100?2:0)}`;
-  const offerEligible=recordingOfferEligible;
-  const standardRecordingPrice=d=>Math.round(Number(d)/60*(pricing.studioHourlyPricePence||5000));
+  const offerEligible=(slug, minutes)=>recordingOfferEligible(slug, minutes, pricingNow);
+  const standardRecordingPrice=d=>Math.round(Number(d)/60*(standardStudioHourlyPence(pricing.studioHourlyPricePence,pricingNow)));
   const livePrice=(slug,d)=>{
     if(slug==="system-test") return "£0.30";
     if(slug==="full-day") return money(pricing.fullDayPricePence||40000);
@@ -231,7 +231,7 @@ export default function BookingFlow({promotions=[],pricing={}}) {
     if(slug==="system-test") return "£0.30";
     if(slug==="voiceover") return `${voiceoverRate}/hour`;
     if(slug==="dry-hire") return `${dryHireRate}/hour`;
-    return recordingRateLabel(pricing.studioHourlyPricePence||5000);
+    return recordingRateLabel(pricing.studioHourlyPricePence,pricingNow);
   };
 
   return (

@@ -11,6 +11,7 @@ export async function POST(req){
   const [{data:p,error:pe},{data:b,error:be}]=await Promise.all([db.from('studio_payments').select('*').eq('id',paymentId).single(),db.from('bookings').select('*').eq('id',bookingId).single()]);
   if(pe||be||!p||!b)return NextResponse.json({error:'Payment or booking not found.'},{status:404});
   if(!['session','other'].includes(p.kind)||p.status!=='paid'||p.booking_id||p.customer_id!==b.customer_id)return NextResponse.json({error:'Payment is ineligible or belongs to a different customer.'},{status:409});
+  if(b.price_revision_id)return NextResponse.json({error:'Use the revised balance link on the session.'},{status:409});
   if(b.status==='cancelled'||['paid','refunded','part_refunded'].includes(b.payment_status))return NextResponse.json({error:'Booking already paid or cancelled.'},{status:409});
   // An invoice that was converted into a booking later can be reconciled by its owner.
   // Refuse an unrelated general invoice or an already linked booking to avoid crossing records.

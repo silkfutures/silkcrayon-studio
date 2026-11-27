@@ -1,3 +1,4 @@
+import {sessionPrice} from '../../../../lib/sessionPrice';
 import {hasSessionStarted,pastSessionEmail} from '../../../../lib/pastBookings';
 import { NextResponse, after } from "next/server";
 import { getStripe } from "../../../../lib/stripe";
@@ -70,6 +71,17 @@ export async function POST(request) {
         if (payment) {
           const inv=await invoiceFields(session);
           const isPaid=session.payment_status==='paid';
+          if (payment.payment_category === 'price_adjustment') {
+            if (isPaid) {
+              const {error} = await db.rpc('record_revised_session_balance', {
+                p_payment: studioPaymentId, p_checkout: session.id,
+                p_intent: typeof session.payment_intent === 'string' ? session.payment_intent : null,
+                p_amount: session.amount_total, p_invoice: inv,
+              });
+              if (error) throw error;
+            }
+            return NextResponse.json({received: true});
+          }
           const hours=Number(payment.hours_credit||0);
           if(isPaid && hours>0){
             // Fulfilment is idempotent: payment_id has a unique index in V20.2.5 SQL.
@@ -146,7 +158,7 @@ export async function POST(request) {
               if(bookCustomer?.customers?.email)await db.from("crm_contacts").update({email_signup_discount_available:false,email_signup_discount_used_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq("email",String(bookCustomer.customers.email).toLowerCase());
             }
             const { data: booking } = await db.from("bookings").select("*,customers(*)").eq("id", id).maybeSingle();
-            if(booking){await notifyAssignedEngineer(booking);after(()=>ensureCallPrep({sourceType:'booking',sourceId:booking.id}).catch(error=>console.error('Automatic booking call prep failed',error?.message||error)));const {data:history=[]}=await db.from("bookings").select("id,amount_pence,payment_status").eq("customer_id",booking.customer_id).in("status",["confirmed","completed"]);const paid=(history||[]).filter(x=>x.payment_status==="paid");const stats={firstTime:paid.length<=1,bookingCount:paid.length,lifetimeSpendPence:paid.reduce((n,x)=>n+Number(x.amount_pence||0),0)};if(booking.customers?.email){let portalUrl=null;try{const token=newToken(),expires=new Date(Date.now()+7*24*60*60*1000).toISOString();const {error:tokenError}=await db.from('customer_access_tokens').insert({customer_id:booking.customer_id,token_hash:tokenHash(token),expires_at:expires});if(!tokenError)portalUrl=`${canonicalBase()}/account/access?token=${encodeURIComponent(token)}`;}catch{}let engineer=null;if(booking.engineer_user_id){const {data:e}=await db.from('staff_profiles').select('user_id,full_name,engineer_name,phone,photo_url,email').eq('user_id',booking.engineer_user_id).maybeSingle();engineer=e||null;}const msg=confirmationEmail(booking,booking.customers,{firstTime:stats.firstTime,portalUrl,engineer});await sendLoggedNotification({booking,customer:booking.customers,type:"booking_confirmation",...msg});if(booking.sms_reminder_consent&&booking.customers.phone){await sendLoggedSms({booking,customer:booking.customers,type:"booking_confirmation_sms",body:booking.service_slug==='dry-hire'?`Silkcrayon: your Dry Hire is booked for ${booking.booking_date} at ${String(booking.start_time).slice(0,5)}. No Silkcrayon engineer is included. If ID verification is still needed, a secure ID-check link will follow.`:`Silkcrayon Studios: you're booked for ${booking.service_name} on ${booking.booking_date} at ${String(booking.start_time).slice(0,5)}. We'll send you a reminder before your session.${portalUrl?` My Studio: ${portalUrl}`:''}`});}}const owners=await ownerEmails();const msg=newBookingOwnerEmail(booking,booking.customers||{},stats);for(const email of owners)await sendStaffLoggedNotification({booking,type:'owner_new_booking',to:email,...msg});if(booking.service_slug==='dry-hire'&&booking.customers){try{await ensureDryHireIdRequest({booking,customer:booking.customers,source:'stripe_booking'});}catch(idError){console.error('Dry Hire ID request failed after Stripe booking',idError?.message||idError);}}}
+            if(booking){await notifyAssignedEngineer(booking);after(()=>ensureCallPrep({sourceType:'booking',sourceId:booking.id}).catch(error=>console.error('Automatic booking call prep failed',error?.message||error)));const {data:history=[]}=await db.from("bookings").select("id,amount_pence,original_amount_pence,amount_paid_pence,refunded_amount_pence,payment_status,payment_method,project_id").eq("customer_id",booking.customer_id).in("status",["confirmed","completed"]);const paid=(history||[]).filter(x=>x.payment_status==="paid");const stats={firstTime:paid.length<=1,bookingCount:paid.length,lifetimeSpendPence:(history||[]).reduce((n,x)=>n+sessionPrice(x).received,0)};if(booking.customers?.email){let portalUrl=null;try{const token=newToken(),expires=new Date(Date.now()+7*24*60*60*1000).toISOString();const {error:tokenError}=await db.from('customer_access_tokens').insert({customer_id:booking.customer_id,token_hash:tokenHash(token),expires_at:expires});if(!tokenError)portalUrl=`${canonicalBase()}/account/access?token=${encodeURIComponent(token)}`;}catch{}let engineer=null;if(booking.engineer_user_id){const {data:e}=await db.from('staff_profiles').select('user_id,full_name,engineer_name,phone,photo_url,email').eq('user_id',booking.engineer_user_id).maybeSingle();engineer=e||null;}const msg=confirmationEmail(booking,booking.customers,{firstTime:stats.firstTime,portalUrl,engineer});await sendLoggedNotification({booking,customer:booking.customers,type:"booking_confirmation",...msg});if(booking.sms_reminder_consent&&booking.customers.phone){await sendLoggedSms({booking,customer:booking.customers,type:"booking_confirmation_sms",body:booking.service_slug==='dry-hire'?`Silkcrayon: your Dry Hire is booked for ${booking.booking_date} at ${String(booking.start_time).slice(0,5)}. No Silkcrayon engineer is included. If ID verification is still needed, a secure ID-check link will follow.`:`Silkcrayon Studios: you're booked for ${booking.service_name} on ${booking.booking_date} at ${String(booking.start_time).slice(0,5)}. We'll send you a reminder before your session.${portalUrl?` My Studio: ${portalUrl}`:''}`});}}const owners=await ownerEmails();const msg=newBookingOwnerEmail(booking,booking.customers||{},stats);for(const email of owners)await sendStaffLoggedNotification({booking,type:'owner_new_booking',to:email,...msg});if(booking.service_slug==='dry-hire'&&booking.customers){try{await ensureDryHireIdRequest({booking,customer:booking.customers,source:'stripe_booking'});}catch(idError){console.error('Dry Hire ID request failed after Stripe booking',idError?.message||idError);}}}
           }
         }
       }
@@ -161,7 +173,7 @@ export async function POST(request) {
       const session = event.data.object;
       const studioPaymentId = session.metadata?.studio_payment_id;
       if (studioPaymentId) await db.from('studio_payments').update({status:'expired',updated_at:new Date().toISOString()}).eq('id',studioPaymentId).eq('status','pending');
-      else { const id = session.metadata?.booking_id || session.client_reference_id; if (id) await db.from("bookings").update({ status: "cancelled", hold_expires_at: null, updated_at: new Date().toISOString() }).eq("id", id).eq("status", "pending"); }
+      else { const id = session.metadata?.booking_id || session.client_reference_id; if (id) await db.from("bookings").update({ status: "cancelled", hold_expires_at: null, updated_at: new Date().toISOString() }).eq("id", id).eq("status", "pending").eq("stripe_checkout_session_id",session.id).is("price_revision_id",null).lte("hold_expires_at",new Date().toISOString()); }
     }
     return NextResponse.json({ received: true });
   } catch (e) { return new NextResponse(`Webhook error: ${e.message}`, { status: 400 }); }

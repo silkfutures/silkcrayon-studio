@@ -1,4 +1,6 @@
 "use client";
+import {STANDARD_STUDIO_HOURLY_PENCE} from "../lib/recordingOffer";
+import {formatGBP} from "../lib/services";
 import {useState} from 'react';
 import Link from 'next/link';
 function shift(start,hours){
@@ -24,7 +26,7 @@ export default function EngineerBookingForm(){
  return <form className="engineerBookingForm" onSubmit={submit}>
   <p className="eyebrow">Engineer-arranged recording</p>
   <h2>Book a customer.</h2>
-  <p data-sensitive="financial" className="muted">Choose a time for your artist and create their payment link. Recording is £50/hour, and payment confirms the session.</p>
+  <p data-sensitive="financial" className="muted">Choose a time for your artist and create their payment link. Recording is {formatGBP(STANDARD_STUDIO_HOURLY_PENCE)}/hour, and payment confirms the session.</p>
   <p><Link href="/admin/calendar">Check studio availability →</Link></p>
   <div className="profileGrid">
    <label>Full name<input required value={fullName} onChange={e=>setFullName(e.target.value)} maxLength={150}/></label>
@@ -36,7 +38,7 @@ export default function EngineerBookingForm(){
    <label>Duration<select value={hours} onChange={e=>setHours(Number(e.target.value))}>{[1,2,3,4,5,6,7,8].map(duration=><option key={duration} value={duration}>{duration} {duration===1?'hour':'hours'}</option>)}</select></label>
   </div>
   <label>Session notes<textarea rows={3} value={notes} onChange={e=>setNotes(e.target.value)} maxLength={1000} placeholder="What does the artist need to record?"/></label>
-  <div className="profileMetrics"><div><small>Customer price</small><b data-sensitive="financial">£{hours*50}</b></div><div><small>Session ends</small><b>{shift(start,hours)}</b></div></div>
+  <div className="profileMetrics"><div><small>Customer price</small><b data-sensitive="financial">{formatGBP(hours*STANDARD_STUDIO_HOURLY_PENCE)}</b></div><div><small>Session ends</small><b>{shift(start,hours)}</b></div></div>
   <label className="engineerTerms"><input type="checkbox" checked={accepted} onChange={e=>setAccepted(e.target.checked)} required/> I have confirmed the artist accepts Silkcrayon's recording terms, cancellation policy and No Harmful Music Policy.</label>
   <p className="muted">Please share the terms with your artist before confirming. They can pay securely using their payment link.</p>
   {message&&<p role="alert">{message}</p>}

@@ -31,7 +31,7 @@ export async function DELETE(req,{params}){
 
   const {data:testBookings=[],error:be}=await db.from('bookings')
    .select('id,amount_pence,refunded_amount_pence,payment_status,stripe_payment_intent_id')
-   .eq('customer_id',id).lte('amount_pence',100);
+   .eq('customer_id',id).lte('amount_pence',100).or('original_amount_pence.is.null,original_amount_pence.lte.100');
   if(be)throw be;
 
   let stripe=null;

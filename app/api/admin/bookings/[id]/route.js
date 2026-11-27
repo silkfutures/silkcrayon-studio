@@ -1,3 +1,4 @@
+import {expireSessionCheckout} from '../../../../../lib/sessionCheckout';
 import {sendLoggedNotification} from '../../../../../lib/notifications';
 import { NextResponse } from 'next/server';
 import { getAdminDb } from '../../../../../lib/supabase';
@@ -11,6 +12,16 @@ import {escapeHtml} from '../../../../../lib/escapeHtml';
 import {closeDryHireIdCheck} from '../../../../../lib/dryHireId';
 import {cancelOpenOffers} from '../../../../../lib/engineerOffers';
 import {engineerRateFor,feeFor} from '../../../../../lib/engineerWorkRules';
+async function remainingOriginalCardPence(stripe, booking){
+ if(!booking.price_revision_id)return Math.max(0,Number(booking.amount_pence||0)-Number(booking.refunded_amount_pence||0));
+ const intent=await stripe.paymentIntents.retrieve(booking.stripe_payment_intent_id,{expand:['latest_charge']});
+ const charge=intent.latest_charge;
+ if(!charge||typeof charge==='string')throw new Error('Could not verify the original card charge.');
+ return Math.max(0,Math.min(
+  Number(charge.amount_captured||0)-Number(charge.amount_refunded||0),
+  Number(booking.amount_paid_pence||0)-Number(booking.refunded_amount_pence||0)
+ ));
+}
 export async function PATCH(request,{params}){try{const ctx=await getStaffContext();if(!ctx||!['owner','engineer'].includes(ctx.profile.role))return NextResponse.json({error:'Staff access required.'},{status:403});const {id}=await params;const body=await request.json();if(ctx.profile.role==='engineer'&&(!body.ownerReschedule||Object.keys(body).some(key=>key!=='ownerReschedule')))return NextResponse.json({error:'Engineers may only reschedule their assigned sessions.'},{status:403});const patch={updated_at:new Date().toISOString()};let assigned=null;if(body.status){const allowed=['pending','confirmed','cancelled','completed','no_show'];if(!allowed.includes(body.status))return NextResponse.json({error:'Invalid status'},{status:400});patch.status=body.status;if(['cancelled','no_show','completed'].includes(body.status))await cancelOpenOffers(getAdminDb(),id,'Booking status changed');}if('internalNotes' in body)patch.internal_notes=body.internalNotes||null;if('engineerUserId' in body){if(body.engineerUserId){const db=getAdminDb();const {data:eng,error:ee}=await db.from('staff_profiles').select('user_id,full_name,engineer_name,active,role,engineer_pay_hourly_pence,engineer_supported_pay_hourly_pence').eq('user_id',body.engineerUserId).single();if(ee||!eng||!eng.active||!['engineer','owner'].includes(eng.role))return NextResponse.json({error:'Engineer not found or inactive.'},{status:400});const {data:current}=await db.from('bookings').select('id,supported_artist_id,duration_minutes,engineer_user_id,engineer_fee_pence,engineer_pay_hourly_pence').eq('id',id).single();patch.engineer_user_id=eng.user_id;patch.assigned_engineer=eng.engineer_name||eng.full_name;patch.engineer_offer_status='assigned';if(current?.engineer_user_id!==eng.user_id||current?.engineer_fee_pence==null){const rate=engineerRateFor(eng,current);patch.engineer_pay_hourly_pence=rate;patch.engineer_fee_pence=feeFor(rate,current?.duration_minutes);patch.engineer_fee_flat=false;}assigned=eng;await cancelOpenOffers(db,id,`Assigned directly to ${patch.assigned_engineer}`);}else{patch.engineer_user_id=null;patch.assigned_engineer=null;patch.engineer_offer_status=null;patch.engineer_accepted_at=null;patch.engineer_pay_hourly_pence=null;patch.engineer_fee_pence=null;patch.engineer_fee_flat=false;}}
  const db=getAdminDb();
  if(body.ownerReschedule){
@@ -40,6 +51,18 @@ export async function PATCH(request,{params}){try{const ctx=await getStaffContex
  }
  if(body.manualPaymentStatus){
    const {data:current,error:ce}=await db.from('bookings').select('*,customers(*)').eq('id',id).single();if(ce)throw ce;
+   if(current.price_revision_id){
+     const method=String(body.manualPaymentMethod||'');
+     if(body.manualPaymentStatus!=='paid'||!['bank_transfer','cash','other'].includes(method))return NextResponse.json({error:'Choose a payment method to record the revised balance.'},{status:400});
+     const {data:pending,error:pe}=await db.from('studio_payments').select('id,stripe_checkout_session_id').eq('booking_id',id).eq('status','pending').eq('payment_category','price_adjustment').maybeSingle();
+     if(pe)throw pe;
+     if(pending&&(!pending.stripe_checkout_session_id||!await expireSessionCheckout(getStripe(),pending.stripe_checkout_session_id)))return NextResponse.json({error:'A Stripe payment or checkout is in progress. Refresh before recording this payment.'},{status:409});
+     const {data:updated,error:ue}=await db.rpc('record_manual_revised_balance',{p_booking_id:id,p_actor:ctx.user.id,p_expected_updated_at:current.updated_at,p_method:method,p_expired_payment:pending?.id||null});
+     if(ue?.code==='40001'||ue?.code==='22023')return NextResponse.json({error:'The balance has changed or is linked to an open invoice. Refresh and check the session.'},{status:409});
+     if(ue)throw ue;
+     const documentEmail=await sendLoggedNotification({booking:updated,customer:current.customers,type:'booking_payment_receipt',subject:'Your Silkcrayon payment receipt',html:'<p>Your session balance payment has been recorded. Your receipt is attached.</p>'});
+     return NextResponse.json({ok:true,booking:updated,documentEmail});
+   }
    if(current.stripe_payment_intent_id)return NextResponse.json({error:'Stripe-paid bookings must be managed through Stripe/refunds.'},{status:409});
    if(current.payment_method==='credits')return NextResponse.json({error:'Credit bookings cannot be manually marked paid/unpaid.'},{status:409});
    if(body.manualPaymentStatus==='paid'){
@@ -70,13 +93,13 @@ export async function PATCH(request,{params}){try{const ctx=await getStaffContex
    const {data:current,error:ce}=await db.from('bookings').select('*,customers(*)').eq('id',id).single();if(ce)throw ce;
    if(!current.stripe_payment_intent_id)return NextResponse.json({error:'No Stripe payment is attached to this booking.'},{status:409});
    if(!['paid','part_refunded'].includes(current.payment_status))return NextResponse.json({error:'This booking is not currently refundable.'},{status:409});
-   const remaining=Math.max(0,Number(current.amount_pence||0)-Number(current.refunded_amount_pence||0));
+   const stripe=getStripe();
+   const remaining=await remainingOriginalCardPence(stripe,current);
    const amount=body.amountPence?Math.round(Number(body.amountPence)):remaining;
    if(!amount||amount<1||amount>remaining)return NextResponse.json({error:'Invalid refund amount.'},{status:400});
    const internalReason=String(body.refundReason||'other').slice(0,80),refundNote=String(body.refundNote||'').trim().slice(0,500)||null;
    const allowedReasons=['customer_cancelled','studio_cancelled','duplicate','booking_error','goodwill','service_issue','other'];
    if(!allowedReasons.includes(internalReason))return NextResponse.json({error:'Choose a valid refund reason.'},{status:400});
-   const stripe=getStripe();
    const stripeReason=internalReason==='duplicate'?'duplicate':'requested_by_customer';
    const idem=`silkcrayon-refund-${id}-${Number(current.refunded_amount_pence||0)}-${amount}`;
    const refund=await stripe.refunds.create({payment_intent:current.stripe_payment_intent_id,amount,reason:stripeReason,metadata:{booking_id:id,internal_reason:internalReason}},{idempotencyKey:idem});
@@ -110,9 +133,9 @@ export async function PATCH(request,{params}){try{const ctx=await getStaffContex
    let refundId=null,creditHours=0;
    if(outcome==='refund'){
      if(!current.stripe_payment_intent_id||!['paid','part_refunded'].includes(current.payment_status))return NextResponse.json({error:'No refundable Stripe payment is attached to this booking.'},{status:409});
-     const remaining=Math.max(0,Number(current.amount_pence||0)-Number(current.refunded_amount_pence||0));
-     if(!remaining)return NextResponse.json({error:'Nothing remains to refund.'},{status:409});
      const stripe=getStripe();
+     const remaining=await remainingOriginalCardPence(stripe,current);
+     if(!remaining)return NextResponse.json({error:'Nothing remains to refund.'},{status:409});
      const idem=`silkcrayon-cancel-refund-${id}-${Number(current.refunded_amount_pence||0)}-${remaining}`;
      const refund=await stripe.refunds.create({payment_intent:current.stripe_payment_intent_id,amount:remaining,reason:'requested_by_customer',metadata:{booking_id:id,internal_reason:'customer_cancelled'}},{idempotencyKey:idem});
      refundId=refund.id;
@@ -178,8 +201,8 @@ export async function DELETE(request,{params}){
   const {id}=await params,db=getAdminDb();
   const body=await request.json().catch(()=>({}));
   const {data:b,error}=await db.from('bookings').select('*,customers(*)').eq('id',id).single();if(error)throw error;
-  if(Number(b.amount_pence||0)>100)return NextResponse.json({error:'Hard delete is restricted to test bookings of £1 or less. Cancel/refund real bookings instead.'},{status:409});
-  const remainingRefundPence=Math.max(0,Number(b.amount_pence||0)-Number(b.refunded_amount_pence||0));
+  if(Math.max(Number(b.amount_pence||0),Number(b.original_amount_pence||0))>100)return NextResponse.json({error:'Hard delete is restricted to test bookings of £1 or less. Cancel/refund real bookings instead.'},{status:409});
+  const remainingRefundPence=Math.max(0,Number((b.price_revision_id?b.amount_paid_pence:b.amount_pence)||0)-Number(b.refunded_amount_pence||0));
   if(['paid','part_refunded'].includes(b.payment_status)&&remainingRefundPence>0)return NextResponse.json({error:`Refund the remaining £${(remainingRefundPence/100).toFixed(2)} test payment before deleting the booking record.`},{status:409});
   await recordBookingEvent({db,booking:b,eventType:'test_booking_deleted',reasonCode:String(body.reason||'test_data').slice(0,80),note:'Hard-deleted test record',ctx,snapshot:b});
   const {error:de}=await db.from('bookings').delete().eq('id',id);if(de)throw de;

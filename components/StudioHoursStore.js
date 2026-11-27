@@ -1,4 +1,5 @@
 "use client";
+import {useStudioPricingClock} from "./useStudioPricingClock";
 import {studioPassPrice,studioPassComparisonPrice} from "../lib/studioPassPricing";
 import OnsiteCheckout from './OnsiteCheckout';
 import FormProtection from './FormProtection';
@@ -7,12 +8,13 @@ import {useState} from "react";
 
 const GIFT_OPTIONS=[1,2,3,4,5,6,7,8];
 
-export default function StudioHoursStore({gift=false,offer=false,relaunch40=false,pass=false,hourlyPrice=50,relaunchPrice=90}){
+export default function StudioHoursStore({gift=false,offer=false,relaunch40=false,pass=false,hourlyPrice=50,relaunchPrice=90,pricingNow}){
  const [checkout,setCheckout]=useState(null);
  const [hours,setHours]=useState(offer||relaunch40?2:gift?2:pass?4:3),[busy,setBusy]=useState(false),[msg,setMsg]=useState("");
- const passPrice=h=>studioPassPrice(h)/100;
+ const now=useStudioPricingClock(pricingNow);
+ const passPrice=h=>studioPassPrice(h,now)/100;
  const price=relaunch40?80:offer?relaunchPrice:pass?passPrice(hours):hours*hourlyPrice;
- const listPrice=pass?studioPassComparisonPrice(hours,hourlyPrice*100)/100:hours*hourlyPrice;
+ const listPrice=pass?studioPassComparisonPrice(hours,now)/100:hours*hourlyPrice;
  const saving=Math.max(0,listPrice-price);
  const effective=price/hours;
  const title=relaunch40?"RELAUNCH40 · PRIVATE OFFER":offer?"RELAUNCH OFFER":gift?"GIFT":pass?"30-DAY STUDIO PASS":"STUDIO HOUR PACK";
