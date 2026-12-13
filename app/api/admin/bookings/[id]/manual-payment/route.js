@@ -1,3 +1,4 @@
+import {autoReceipt} from '../../../../../../lib/receipts';
 import {NextResponse} from 'next/server';
 import {getStaffContext} from '../../../../../../lib/auth';
 import {getAdminDb} from '../../../../../../lib/supabase';
@@ -24,6 +25,7 @@ export async function POST(req,{params}){
    payment_method:method,payment_category:'extra_time',discount_code:'none',discount_percent:0,discount_amount_pence:0
   }).select().single();
   if(error)throw error;
+  await autoReceipt(db,'studio_payment',payment.id);
   return NextResponse.json({ok:true,payment});
  }catch(e){return NextResponse.json({error:e.message||'Could not record payment.'},{status:500})}
 }

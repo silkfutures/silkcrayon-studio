@@ -1,3 +1,4 @@
+import {autoReceipt} from '../../../../../lib/receipts';
 import {NextResponse} from 'next/server';
 import {getStaffContext} from '../../../../../lib/auth';
 import {getAdminDb} from '../../../../../lib/supabase';
@@ -110,6 +111,7 @@ export async function PATCH(req,{params}){
       if(!recorded)return NextResponse.json({error:'This mix changed. Refresh and check its payment status before trying again.'},{status:409});
       const remaining=Math.max(0,Number(job.quoted_amount_pence)-Number(job.paid_amount_pence||0));
       const {error:activityError}=await db.from('mix_activity').insert({mix_job_id:id,event_type:'payment_received',channel:'manual',status:'recorded',detail:`Remaining payment recorded manually: £${(remaining/100).toFixed(2)} · ${update.payment_method}${update.payment_reference?' · '+update.payment_reference:''}. Pipeline: ${update.status.replaceAll('_',' ')}.`,created_by_user_id:ctx.user.id});
+      await autoReceipt(db,'mix_job',id);
       return NextResponse.json({ok:true,warning:activityError?'Payment saved, but the activity history could not be recorded.':undefined});
     }
 

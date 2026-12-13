@@ -1,3 +1,4 @@
+import {autoReceipt} from '../../../../lib/receipts';
 import { NextResponse, after } from 'next/server';
 import { getAdminDb } from '../../../../lib/supabase';
 import { getStaffContext } from '../../../../lib/auth';
@@ -81,14 +82,14 @@ export async function POST(req){
   let extraPaymentRecorded=false,manualSessionPaymentRecorded=false,payout=null;
   if(manualSessionPayment){
    const now=new Date().toISOString();
-   const {error:manualPayError}=await db.from('studio_payments').insert({customer_id:customerId,booking_id:null,session_report_id:report.id,created_by_user_id:ctx.user.id,created_by_name:ctx.profile.full_name,kind:'session',description:`Studio session · ${Number(b.actualHours)}h`,amount_pence:manualSessionPayment.amount,list_amount_pence:manualSessionPayment.amount,hours_credit:0,session_hours:Number(b.actualHours),status:'paid',paid_at:now,payment_method:manualSessionPayment.method,payment_category:'session',discount_code:'none',discount_percent:0,discount_amount_pence:0});
-   if(manualPayError)throw manualPayError;manualSessionPaymentRecorded=true;
+   const {data:manualPay,error:manualPayError}=await db.from('studio_payments').insert({customer_id:customerId,booking_id:null,session_report_id:report.id,created_by_user_id:ctx.user.id,created_by_name:ctx.profile.full_name,kind:'session',description:`Studio session · ${Number(b.actualHours)}h`,amount_pence:manualSessionPayment.amount,list_amount_pence:manualSessionPayment.amount,hours_credit:0,session_hours:Number(b.actualHours),status:'paid',paid_at:now,payment_method:manualSessionPayment.method,payment_category:'session',discount_code:'none',discount_percent:0,discount_amount_pence:0}).select('id').single();
+   if(manualPayError)throw manualPayError;manualSessionPaymentRecorded=true;await autoReceipt(db,'studio_payment',manualPay.id);
   }
   if(extraPayment){
    const now=new Date().toISOString();
-   const {error:payError}=await db.from('studio_payments').insert({customer_id:customerId,booking_id:b.bookingId,session_report_id:report.id,created_by_user_id:ctx.user.id,created_by_name:ctx.profile.full_name,kind:'session',description:`Extra studio time · ${extraPayment.extraHours}h`,amount_pence:extraPayment.amount,list_amount_pence:extraPayment.amount,hours_credit:0,session_hours:extraPayment.extraHours,status:'paid',paid_at:now,payment_method:extraPayment.method,payment_category:'extra_time',discount_code:'none',discount_percent:0,discount_amount_pence:0});
+   const {data:extraPay,error:payError}=await db.from('studio_payments').insert({customer_id:customerId,booking_id:b.bookingId,session_report_id:report.id,created_by_user_id:ctx.user.id,created_by_name:ctx.profile.full_name,kind:'session',description:`Extra studio time · ${extraPayment.extraHours}h`,amount_pence:extraPayment.amount,list_amount_pence:extraPayment.amount,hours_credit:0,session_hours:extraPayment.extraHours,status:'paid',paid_at:now,payment_method:extraPayment.method,payment_category:'extra_time',discount_code:'none',discount_percent:0,discount_amount_pence:0}).select('id').single();
    if(payError)throw payError;
-   extraPaymentRecorded=true;
+   extraPaymentRecorded=true;await autoReceipt(db,'studio_payment',extraPay.id);
   }
 
   if(b.bookingId){

@@ -1,3 +1,4 @@
+import {autoReceipt} from '../../../../lib/receipts';
 import {NextResponse} from 'next/server';
 import {getStaffContext} from '../../../../lib/auth';
 import {getAdminDb} from '../../../../lib/supabase';
@@ -98,6 +99,7 @@ export async function POST(req){
       created_by_user_id:ctx.user.id
     });
     await db.from('mix_activity').insert(activity);
+    if(payment.paid_amount_pence>0&&b.notifyCustomer)await autoReceipt(db,'mix_job',data.id);
 
     let warning=null,paymentUrl=null,emailSent=false,smsSent=false;
     if(Boolean(b.notifyCustomer)){

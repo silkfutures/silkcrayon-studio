@@ -1,0 +1,20 @@
+/* Studio Finish: description and adjustable quote use the card's full width. */
+.upsellMix{grid-template-columns:minmax(0,1fr);gap:12px}
+.upsellMix>div,.finishPriceBuilder{min-width:0;width:100%}
+.upsellMix>div:first-child{overflow-wrap:normal;word-break:normal}
+.upsellMix .finishPriceBuilder{gap:4px}
+.upsellMix .hoursControls,.upsellHours .hoursControls{grid-template-columns:48px minmax(0,1fr) 48px;gap:12px;margin:8px 0 4px}
+.upsellMix .hoursControls input,.upsellHours .hoursControls input{min-width:0}
+.upsellMix .hoursControls button,.upsellHours .hoursControls button{width:48px;height:48px}
+.upsellMix .upsellAction{min-width:0;white-space:normal}
+.receiptActions{display:grid;gap:8px;min-width:0;margin:12px 0}
+.receiptButtons{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.receiptButtons .miniButton{display:inline-flex;align-items:center;justify-content:center;text-align:center;white-space:normal}
+.receiptActions details{font-size:12px;min-width:0;overflow-wrap:anywhere}
+.receiptActions summary{cursor:pointer;color:var(--accent)}
+.receiptActions details>div,.receiptHistoryEntry{display:block;margin:6px 0}
+.receiptActions p{margin:0;font-size:13px}
+.compactReceiptActions{margin:8px 0 0}
+.additionalPaymentHistory .receiptActions{grid-column:1/-1}
+.paymentRow>div:nth-child(2){min-width:0}
+.paymentRow .receiptButtons .miniButton{font-size:12px}

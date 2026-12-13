@@ -7,6 +7,7 @@ import PwaRegister from "../components/PwaRegister";
 import GoogleConsent from "../components/GoogleConsent";
 import Script from "next/script";
 import "./globals.css";
+import "./receipt-ui.css";
 const siteUrl="https://silkcrayon.com";
 const googleAdsId=GOOGLE_ADS_ID;
 export const viewport={width:"device-width",initialScale:1,viewportFit:"cover",themeColor:"#050505"};

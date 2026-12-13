@@ -1,3 +1,4 @@
+import {autoReceipt} from '../../../../lib/receipts';
 import {sessionPrice} from '../../../../lib/sessionPrice';
 import {hasSessionStarted,pastSessionEmail} from '../../../../lib/pastBookings';
 import { NextResponse, after } from "next/server";
@@ -61,6 +62,7 @@ export async function POST(request) {
           const paidAt=new Date().toISOString(),reference=typeof session.payment_intent==='string'?session.payment_intent:session.id;
           await db.from('mix_jobs').update({paid_amount_pence:mix.quoted_amount_pence,paid_at:paidAt,stripe_payment_intent_id:typeof session.payment_intent==='string'?session.payment_intent:null,payment_method:'stripe',payment_reference:reference,status:'ready_to_start',updated_at:paidAt}).eq('id',mixJobId);
           await db.from('mix_activity').insert({mix_job_id:mixJobId,event_type:'payment_received',channel:'stripe',status:'paid',detail:`Full payment confirmed: £${(Number(mix.quoted_amount_pence)/100).toFixed(2)}. Job activated.`,provider_reference:reference});
+          if(session.currency==='gbp'&&Number(session.amount_total)===Number(mix.quoted_amount_pence)-Number(mix.paid_amount_pence||0))await autoReceipt(db,'mix_job',mixJobId);
           if(mix.customers?.email)await sendEmail({to:mix.customers.email,subject:`Payment received — ${mix.track_title}`,html:`<div style="font-family:Arial;background:#08070a;color:#fff;padding:32px"><h1>Your mix is in the queue.</h1><p>Payment is confirmed for <b>${mix.track_title}</b>.</p><p><a style="color:#C394FF" href="${canonicalBase()}/account/mixes/${mix.id}">Open your mix →</a></p></div>`});
         }
       }
@@ -79,6 +81,7 @@ export async function POST(request) {
                 p_amount: session.amount_total, p_invoice: inv,
               });
               if (error) throw error;
+              if(payment.status==='pending'&&Number(session.amount_total)===Number(payment.amount_pence)&&session.currency==='gbp')await autoReceipt(db,'studio_payment',payment.id);
             }
             return NextResponse.json({received: true});
           }
@@ -120,6 +123,7 @@ export async function POST(request) {
             }
           }
           if(isPaid && payment.status!=='paid'){
+            if(!payment.booking_id&&payment.status==='pending'&&session.currency==='gbp'&&Number(session.amount_total)===Number(payment.amount_pence))await autoReceipt(db,'studio_payment',payment.id);
             const {data:customer}=await db.from('customers').select('*').eq('id',payment.customer_id).maybeSingle();
             if(hours>0&&customer?.email){
               if(payment.kind==='gift'){
