@@ -1,13 +1,12 @@
-import {studioPassPrice,studioPassComparisonPrice} from "../../../../lib/studioPassPricing";
+import {STUDIO_PASS_HOURS,studioPassPrice,studioPassComparisonPrice} from "../../../../lib/studioPassPricing";
 import { NextResponse } from 'next/server';
 import { getCustomerContext } from '../../../../lib/customerAuth';
 import { getAdminDb } from '../../../../lib/supabase';
 import { getStripe } from '../../../../lib/stripe';
 export async function POST(req){try{
  const ctx=await getCustomerContext();if(!ctx)return NextResponse.json({error:'Sign in again.'},{status:401});
- const b=await req.json();if(![4,8].includes(Number(b.hours)))return NextResponse.json({error:'Package not found.'},{status:400});
- const priceNow=Date.now();
- const p={hours:Number(b.hours),amount:studioPassPrice(Number(b.hours),priceNow),listAmount:studioPassComparisonPrice(Number(b.hours),priceNow),label:`${b.hours}-hour 30-day Studio Pass`};
+ const b=await req.json();if(!STUDIO_PASS_HOURS.includes(Number(b.hours)))return NextResponse.json({error:'Package not found.'},{status:400});
+ const p={hours:Number(b.hours),amount:studioPassPrice(Number(b.hours)),listAmount:studioPassComparisonPrice(Number(b.hours)),label:`${Number(b.hours)}-hour 30-day Studio Pass`};
  const db=getAdminDb();
 
  const {data:payment,error}=await db.from('studio_payments').insert({customer_id:ctx.customer.id,kind:'package',description:p.label,amount_pence:p.amount,list_amount_pence:p.listAmount,discount_code:null,discount_amount_pence:p.listAmount-p.amount,hours_credit:p.hours,status:'pending',created_by_name:'Customer portal'}).select().single();if(error)throw error;

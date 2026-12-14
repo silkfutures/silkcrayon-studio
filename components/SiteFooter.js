@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import {STUDIO_TEL_URL,STUDIO_PHONE_LABEL} from '../lib/studioContact';
 
 // One footer for every public page. Grouped by what the visitor is trying to do.
 const COLUMNS=[
@@ -15,7 +16,7 @@ const COLUMNS=[
   ['/plan-a-project','Plan a project'],
   ['/community','Community'],
   ['/young-creators','Young creators'],
-  ['/buy-hours','Studio hour packs'],
+  ['/booking?mode=pass','Studio hour passes'],
   ['/gift-studio-time','Gift studio time']
  ]},
  {title:'Help',links:[
@@ -24,7 +25,8 @@ const COLUMNS=[
   ['/account/login','My Studio']
  ],external:[
   ['https://instagram.com/silkcrayon','Instagram ↗'],
-  ['mailto:info@silkcrayon.com','info@silkcrayon.com']
+  ['mailto:info@silkcrayon.com','info@silkcrayon.com'],
+  [STUDIO_TEL_URL,STUDIO_PHONE_LABEL]
  ]},
  {title:'Policies',links:[
   ['/terms','Terms'],

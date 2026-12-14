@@ -1,3 +1,4 @@
+import {STUDIO_PHONE} from "../lib/studioContact";
 import {dryHireRate, recordingRateLabel} from "../lib/publicRates";
 import {recordingOfferActive} from "../lib/recordingOffer";
 import "./home-booking.css";
@@ -23,7 +24,7 @@ export default async function Home(){
     {n:'03',title:'Mixing & Mastering',copy:'Get your track ready for release with a professional mix and master.',meta:'Tailored quote per track',href:'/mix-request',enquire:true},
   ];
   const site=process.env.NEXT_PUBLIC_SITE_URL||'https://www.silkcrayon.com';
-  const business={"@context":"https://schema.org","@type":"LocalBusiness","@id":`${site}/#studio`,name:"Silkcrayon Studios",url:site,image:`${site}/images/wide.webp`,description:"Professional recording for artists and bands, mixing and release-ready music production in Cardiff Bay.",priceRange:"££",address:{"@type":"PostalAddress",streetAddress:process.env.STUDIO_STREET_ADDRESS||"113-116 Portland House",addressLocality:process.env.STUDIO_LOCALITY||"Cardiff",postalCode:process.env.STUDIO_POSTCODE||undefined,addressCountry:"GB"},sameAs:["https://instagram.com/silkcrayon",process.env.GOOGLE_BUSINESS_URL].filter(Boolean)};
+  const business={"@context":"https://schema.org","@type":"LocalBusiness","@id":`${site}/#studio`,name:"Silkcrayon Studios",url:site,image:`${site}/images/wide.webp`,description:"Professional recording for artists and bands, mixing and release-ready music production in Cardiff Bay.",priceRange:"££",telephone:STUDIO_PHONE,address:{"@type":"PostalAddress",streetAddress:process.env.STUDIO_STREET_ADDRESS||"113-116 Portland House",addressLocality:process.env.STUDIO_LOCALITY||"Cardiff",postalCode:process.env.STUDIO_POSTCODE||undefined,addressCountry:"GB"},sameAs:["https://instagram.com/silkcrayon",process.env.GOOGLE_BUSINESS_URL].filter(Boolean)};
   return <main className="marketingSite homePage"><script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(business)}}/>
     <SiteHeader/>
     <section className="hero heroV12">

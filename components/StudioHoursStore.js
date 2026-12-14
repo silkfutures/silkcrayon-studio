@@ -1,6 +1,6 @@
 "use client";
-import {useStudioPricingClock} from "./useStudioPricingClock";
-import {studioPassPrice,studioPassComparisonPrice} from "../lib/studioPassPricing";
+import {STUDIO_PASS_HOURS,studioPassHourlyPence,studioPassPrice,studioPassComparisonPrice} from "../lib/studioPassPricing";
+import {formatGBP} from "../lib/services";
 import OnsiteCheckout from './OnsiteCheckout';
 import FormProtection from './FormProtection';
 
@@ -11,11 +11,11 @@ const GIFT_OPTIONS=[1,2,3,4,5,6,7,8];
 export default function StudioHoursStore({gift=false,offer=false,relaunch40=false,pass=false,hourlyPrice=50,relaunchPrice=90,pricingNow}){
  const [checkout,setCheckout]=useState(null);
  const [hours,setHours]=useState(offer||relaunch40?2:gift?2:pass?4:3),[busy,setBusy]=useState(false),[msg,setMsg]=useState("");
- const now=useStudioPricingClock(pricingNow);
- const passPrice=h=>studioPassPrice(h,now)/100;
+ const passPrice=h=>studioPassPrice(h)/100;
  const price=relaunch40?80:offer?relaunchPrice:pass?passPrice(hours):hours*hourlyPrice;
- const listPrice=pass?studioPassComparisonPrice(hours,now)/100:hours*hourlyPrice;
+ const listPrice=pass?studioPassComparisonPrice(hours)/100:hours*hourlyPrice;
  const saving=Math.max(0,listPrice-price);
+ const money=amount=>formatGBP(Math.round(amount*100));
  const effective=price/hours;
  const title=relaunch40?"RELAUNCH40 · PRIVATE OFFER":offer?"RELAUNCH OFFER":gift?"STUDIO GIFT CARD":pass?"30-DAY STUDIO PASS":"STUDIO HOUR PACK";
 
@@ -40,12 +40,12 @@ export default function StudioHoursStore({gift=false,offer=false,relaunch40=fals
    :gift?<div className="hoursChoice">{GIFT_OPTIONS.map(h=><button type="button" key={h} className={hours===h?"active":""} onClick={()=>setHours(h)}><b>{h}h</b><span>£{h*hourlyPrice}</span></button>)}</div>
    :<div className="hourWheel">
       <div className="hourWheelReadout">
-       <div><small>CHOOSE YOUR HOURS</small><b>{hours} HOURS</b><span>£{effective.toFixed(effective%1?2:0)}/hour effective rate</span></div>
-       <div className="hourWheelPrice"><strong>£{price}</strong>{saving>0&&<span><s>£{listPrice}</s> · Save £{saving}</span>}</div>
+       <div><small>CHOOSE YOUR HOURS</small><b>{hours} HOURS</b><span>{money(effective)}/hour effective rate</span></div>
+       <div className="hourWheelPrice"><strong>{money(price)}</strong>{saving>0&&<span><s>{money(listPrice)}</s> · Save {money(saving)}</span>}</div>
       </div>
       <input aria-label="Choose studio hours" type="range" min={pass?4:3} max={pass?8:10} step={1} value={hours} onChange={e=>setHours(Number(e.target.value))}/>
-      <div className="hourWheelTicks">{(pass?[4,5,6,7,8]:[3,4,5,6,7,8,9,10]).map(h=><button type="button" key={h} className={hours===Number(h)?"active":""} onClick={()=>setHours(Number(h))}>{h}h</button>)}</div>
-      <div className="hourPackScale">{(pass?[4,5,6,7,8]:[3,4,5,6,7,8,9,10]).map(h=><span key={h} className={hours===h?"active":""}>{h}h · £{(pass?passPrice(h):h*hourlyPrice)}</span>)}</div>
+      <div className={`hourWheelTicks${pass?" passTicks":""}`}>{(pass?STUDIO_PASS_HOURS:[3,4,5,6,7,8,9,10]).map(h=><button type="button" key={h} className={hours===Number(h)?"active":""} onClick={()=>setHours(Number(h))}>{h}h</button>)}</div>
+      <div className={`hourPackScale${pass?" passScale":""}`}>{(pass?STUDIO_PASS_HOURS:[3,4,5,6,7,8,9,10]).map(h=><button type="button" key={h} className={hours===h?"active":""} aria-pressed={hours===h} onClick={()=>setHours(h)}><b>{h}h · {money(pass?passPrice(h):h*hourlyPrice)}</b>{pass&&<small>{formatGBP(studioPassHourlyPence(h))}/hr</small>}</button>)}</div>
     </div>}
    {pass&&<p className="storeFine"><strong>30-day validity.</strong> All sessions must take place within 30 calendar days of purchase. Any unused pass hours expire. The engineer is included; normal booking and cancellation policies apply.</p>}
    <div className="hoursStoreFields">
@@ -53,7 +53,7 @@ export default function StudioHoursStore({gift=false,offer=false,relaunch40=fals
     <label><span>{gift?"Your email":"Email"}</span><input required type="email" name="buyerEmail" maxLength="254"/></label>
     {gift&&<><label><span>Recipient name</span><input required name="recipientName" maxLength="120"/></label><label><span>Recipient email</span><input required type="email" name="recipientEmail" maxLength="254"/></label><label className="full"><span>Gift delivery</span><select name="giftDelivery" defaultValue="buyer"><option value="buyer">Email me the gift card to give later</option><option value="recipient">Email the recipient immediately</option></select><small className="storeFine">Hours are credited to the recipient on payment. If you choose to receive the gift card yourself, we will not email the recipient.</small></label><label className="full"><span>Gift message · optional</span><textarea name="message" rows="3" maxLength="500" placeholder="A few words from you…"/></label></>}
    </div>
-   <div className="hoursStoreSummary"><div><small>{title}</small><b>{hours} hour{hours===1?"":"s"} · £{price}</b><span>{relaunch40?"One per customer. Buy 30 Oct–2 Nov; record by 30 Nov 2026. Subject to availability.":offer?"One per customer. Buy now and choose the date later.":gift?"No date required. Hours stay on the artist’s Silkcrayon account until they book.":pass?"Sessions must take place within 30 days of purchase. Unused pass hours expire.":"Use the balance across future sessions."}</span></div><button className="button primary" disabled={busy}>{busy?"Opening checkout…":relaunch40?"Get 2 hours for £80 →":offer?`Get 2 hours for £${relaunchPrice} →`:gift?"Buy gift card →":pass?"Buy hour pass →":"Buy hour pack →"}</button></div>
+   <div className="hoursStoreSummary"><div><small>{title}</small><b>{hours} hour{hours===1?"":"s"} · {money(price)}</b><span>{relaunch40?"One per customer. Buy 30 Oct–2 Nov; record by 30 Nov 2026. Subject to availability.":offer?"One per customer. Buy now and choose the date later.":gift?"No date required. Hours stay on the artist’s Silkcrayon account until they book.":pass?"Sessions must take place within 30 days of purchase. Unused pass hours expire.":"Use the balance across future sessions."}</span></div><button className="button primary" disabled={busy}>{busy?"Opening checkout…":relaunch40?"Get 2 hours for £80 →":offer?`Get 2 hours for £${relaunchPrice} →`:gift?"Buy gift card →":pass?"Buy hour pass →":"Buy hour pack →"}</button></div>
    {msg&&<p className="muted">{msg}</p>}
    <button type="submit" value="hosted" className="onsiteHostedFallback" disabled={busy}>Use separate Stripe checkout</button>
  </form>{checkout&&<OnsiteCheckout checkout={checkout} onBack={()=>{setCheckout(null);setMsg("");}}/>}</>
