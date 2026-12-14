@@ -17,10 +17,11 @@ export const metadata = {
 export default async function Services() {
   const pricing = await getStudioSettings();
   const sessions = [
-    ["Vocal recording", "Record with an engineer. Mixing and mastering are included within your session.", recordingRateLabel(pricing.studioHourlyPricePence), "/booking?service=vocal-recording", "Book vocals"],
+    ["Studio recording", "For solo artists, bands and instrumentalists. Engineer included; mixing and mastering within your session. Contact us first to discuss full-band and live instrument setups.", recordingRateLabel(pricing.studioHourlyPricePence), "/booking?service=vocal-recording", "Book recording"],
     ["Studio dry hire", "Run your own session or bring your engineer.", `${dryHireRate}/hour · 2-hour minimum`, "/dry-hire-cardiff", "View dry hire"],
     ["Voiceover & narration", "Record speech or audiobook narration with an engineer. WAV files included. Editing is quoted separately.", `${voiceoverRate}/hour`, "/booking?service=voiceover", "Book voiceover"],
-    ["Studio hour pass", "Spread 4–8 prepaid recording hours across visits within 30 days. Engineer included.", `${formatGBP(studioPassHourlyPence())}/hour`, "/studio-pass", "Choose a pass"]
+    ["Studio hour pass", "Spread 4–8 prepaid recording hours across visits within 30 days. Engineer included.", `${formatGBP(studioPassHourlyPence())}/hour`, "/booking?mode=pass", "Choose a pass"],
+    ["Studio gift cards", "Give someone recording time. They choose their session date later.", `From ${formatGBP(pricing.studioHourlyPricePence)}`, "/booking?mode=gift", "Buy a gift card"]
   ];
   const projects = [
     ["Mixing & mastering", "Send your track and a reference so we can quote for the work it needs.", "Quote per track", "/mix-request", "Send your track"],

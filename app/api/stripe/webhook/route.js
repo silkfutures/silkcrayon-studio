@@ -1,3 +1,4 @@
+import {giftEmails} from '../../../../lib/studioGift';
 import {autoReceipt} from '../../../../lib/receipts';
 import {sessionPrice} from '../../../../lib/sessionPrice';
 import {hasSessionStarted,pastSessionEmail} from '../../../../lib/pastBookings';
@@ -127,13 +128,7 @@ export async function POST(request) {
             const {data:customer}=await db.from('customers').select('*').eq('id',payment.customer_id).maybeSingle();
             if(hours>0&&customer?.email){
               if(payment.kind==='gift'){
-                const giftMessage=String(session.metadata?.gift_message||'').trim();
-                const buyerName=String(session.metadata?.buyer_name||'Someone').trim();
-                const buyerEmail=String(session.customer_details?.email||session.customer_email||'').trim().toLowerCase();
-                const recipientName=String(session.metadata?.recipient_name||customer.full_name||'the recipient').trim();
-                const safeGift=giftMessage.replace(/[<>&]/g,'');
-                await sendEmail({to:customer.email,subject:`You’ve been gifted ${hours} Silkcrayon studio hour${hours===1?'':'s'}`,html:`<div style="font-family:Arial;background:#08070a;color:#fff;padding:32px"><div style="max-width:620px;margin:auto;border:1px solid #3d3150;padding:30px"><div style="color:#C394FF;letter-spacing:3px;font-size:11px">SILKCRAYON STUDIOS</div><h1>Studio time, gifted.</h1><p style="color:#c8c1cc;line-height:1.7">${buyerName} has gifted you <b>${hours} studio hour${hours===1?'':'s'}</b> at Silkcrayon Studios in Cardiff Bay.</p>${safeGift?`<p style="padding:16px;border-left:2px solid #C394FF;color:#fff">${safeGift}</p>`:''}<p style="color:#c8c1cc">No date has been chosen for you. Your hours are saved to <b>${customer.email}</b>. Open My Studio whenever you’re ready to choose an available session.</p><p><a href="${canonicalBase()}/account/login" style="display:inline-block;background:#C394FF;color:#09050d;padding:14px 20px;text-decoration:none;font-weight:800">OPEN MY STUDIO →</a></p></div></div>`});
-                if(buyerEmail&&buyerEmail!==String(customer.email||'').toLowerCase())await sendEmail({to:buyerEmail,subject:`Your ${hours}-hour Silkcrayon gift for ${recipientName} is confirmed`,html:`<div style="font-family:Arial;background:#08070a;color:#fff;padding:32px"><div style="max-width:620px;margin:auto;border:1px solid #3d3150;padding:30px"><div style="color:#C394FF;letter-spacing:3px;font-size:11px">SILKCRAYON STUDIOS</div><h1>Your gift is ready.</h1><p style="color:#c8c1cc;line-height:1.7">Payment is complete for <b>${hours} studio hour${hours===1?'':'s'}</b> for ${recipientName}.</p><p style="color:#c8c1cc;line-height:1.7">We’ve emailed the recipient with instructions to open My Studio and choose their own session date. No date is required at purchase.</p><p style="color:#8f8894;font-size:12px">Paid: £${(Number(payment.amount_pence||0)/100).toFixed(2)}</p></div></div>`});
+                for(const message of giftEmails({session,customer,hours,base:canonicalBase()}))await sendEmail(message);
               }else{const msg=packagePurchaseEmail(payment,customer);await sendEmail({to:customer.email,...msg});}
             }
             if(payment.kind==='mix_master'&&customer?.email){const pricing=await getStudioSettings();const msg=mixMasterPurchaseEmail(payment,customer,pricing);await sendEmail({to:customer.email,...msg});}

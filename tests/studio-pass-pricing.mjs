@@ -11,6 +11,7 @@ for(const h of [4,5,6,7,8]){
  assert.equal(passPricing.studioPassPrice(h,cutoff-1),h*3500);
  assert.equal(pricing.studioPassComparisonPrice(h,cutoff-1),h*4000);
  assert.equal(passPricing.studioPassComparisonPrice(h,cutoff),h*5000);
+ assert.equal(passPricing.studioPassPrice(h,cutoff),h*3500);
 }
 for(const h of [0,3,9,4.5,'bad'])assert.throws(()=>passPricing.studioPassPrice(h));
 async function checkout(path,body, at=now){
@@ -66,22 +67,27 @@ try{
   assert.equal(calls.payment.discount_amount_pence,hours*500);
  }
  for(const kind of ['gift','hours']){
-  const {response,calls}=await checkout('../app/api/store/checkout/route.js',{kind,hours:4,buyerName:'Test',buyerEmail:'test@example.com'});
+  const {response,calls}=await checkout('../app/api/store/checkout/route.js',{kind,hours:4,buyerName:'Test',buyerEmail:'test@example.com',recipientName:'Recipient',recipientEmail:'recipient@example.com',giftDelivery:'buyer'});
   assert.equal(response.status,200);assert.equal(calls.stripe.line_items[0].price_data.unit_amount,20000);
+  if(kind==='gift'){assert.equal(calls.stripe.metadata.gift_delivery,'buyer');assert.equal(calls.stripe.metadata.recipient_email,'recipient@example.com');assert.equal(calls.stripe.customer_email,'test@example.com');assert.equal(calls.payment.kind,'gift');}
  }
  const invalid=await checkout('../app/api/store/checkout/route.js',{kind:'studio_pass',hours:3});
  assert.equal(invalid.response.status,400);assert.equal(invalid.calls.stripe,undefined);
  for(const route of ['../app/api/store/checkout/route.js','../app/api/customer/packages/route.js']){
   const data={kind:'studio_pass',hours:8,buyerName:'Test',buyerEmail:'test@example.com',amount:1};
   const closing=await checkout(route,data,cutoff-1);
-  assert.equal(closing.response.status,409);
-  assert.equal(closing.calls.stripe,undefined);
+  assert.equal(closing.response.status,200);
+  assert.equal(closing.calls.stripe.line_items[0].price_data.unit_amount,28000);
   const after=await checkout(route,data,cutoff);
   assert.equal(after.response.status,200);
-  assert.equal(after.calls.stripe.line_items[0].price_data.unit_amount,40000);
-  assert.equal(after.calls.payment.discount_amount_pence,0);
+  assert.equal(after.calls.stripe.line_items[0].price_data.unit_amount,28000);
+  assert.equal(after.calls.payment.list_amount_pence,40000);
+  assert.equal(after.calls.payment.discount_amount_pence,12000);
   const earlier=await checkout(route,data,cutoff-32*60_000);
-  assert.ok(earlier.calls.stripe.expires_at <= cutoff/1000);
+  assert.equal(earlier.response.status,200);
+  assert.equal(earlier.calls.stripe.expires_at,undefined);
  }
+ const giftMissingRecipient=await checkout('../app/api/store/checkout/route.js',{kind:'gift',hours:2,buyerName:'Test',buyerEmail:'test@example.com'});
+ assert.equal(giftMissingRecipient.response.status,400);
  console.log('Pass prices: all sizes, hosted/card/wallet checkout, portal, exact savings, expiry comparison, invalid hours and unchanged gift/pack prices passed.');
 }finally{if(old===undefined)delete process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY;else process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=old;}

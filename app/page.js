@@ -18,12 +18,12 @@ export default async function Home(){
   const promo=publicPromotion(livePromotions.find(p=>p.show_on_homepage));
   const offerActive=recordingOfferActive();
   const services=[
-    {n:'01',title:'Vocal Recording',copy:'Record vocals with an engineer. Mixing and mastering included within your booked time.',meta:recordingRateLabel(pricing.studioHourlyPricePence),href:'/booking?service=vocal-recording',featured:true},
+    {n:'01',title:'Studio Recording',copy:'For solo artists, bands and instrumentalists. Record with an engineer, with mixing and mastering included within your booked time.',meta:recordingRateLabel(pricing.studioHourlyPricePence),href:'/booking?service=vocal-recording',featured:true},
     {n:'02',title:'Studio Dry Hire',copy:'Your session, your engineer, our studio. Two-hour minimum.',meta:`${dryHireRate}/hour · 2h minimum`,href:'/dry-hire-cardiff'},
     {n:'03',title:'Mixing & Mastering',copy:'Get your track ready for release with a professional mix and master.',meta:'Tailored quote per track',href:'/mix-request',enquire:true},
   ];
   const site=process.env.NEXT_PUBLIC_SITE_URL||'https://www.silkcrayon.com';
-  const business={"@context":"https://schema.org","@type":"LocalBusiness","@id":`${site}/#studio`,name:"Silkcrayon Studios",url:site,image:`${site}/images/wide.webp`,description:"Premium vocal recording, mixing and release-ready music production in Cardiff Bay.",priceRange:"££",address:{"@type":"PostalAddress",streetAddress:process.env.STUDIO_STREET_ADDRESS||"113-116 Portland House",addressLocality:process.env.STUDIO_LOCALITY||"Cardiff",postalCode:process.env.STUDIO_POSTCODE||undefined,addressCountry:"GB"},sameAs:["https://instagram.com/silkcrayon",process.env.GOOGLE_BUSINESS_URL].filter(Boolean)};
+  const business={"@context":"https://schema.org","@type":"LocalBusiness","@id":`${site}/#studio`,name:"Silkcrayon Studios",url:site,image:`${site}/images/wide.webp`,description:"Professional recording for artists and bands, mixing and release-ready music production in Cardiff Bay.",priceRange:"££",address:{"@type":"PostalAddress",streetAddress:process.env.STUDIO_STREET_ADDRESS||"113-116 Portland House",addressLocality:process.env.STUDIO_LOCALITY||"Cardiff",postalCode:process.env.STUDIO_POSTCODE||undefined,addressCountry:"GB"},sameAs:["https://instagram.com/silkcrayon",process.env.GOOGLE_BUSINESS_URL].filter(Boolean)};
   return <main className="marketingSite homePage"><script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(business)}}/>
     <SiteHeader/>
     <section className="hero heroV12">
@@ -32,10 +32,11 @@ export default async function Home(){
       <div className="container heroContent">
         <p className="eyebrow heroEyebrow">Cardiff Bay · Est. 2020</p>
         <h1>A Studio For Artists<br/>Who Want To <span>Go Further.</span></h1>
-        <p className="lede">Expert vocal recording, release-ready production and genuine creative guidance — inside a hidden 1926 bank vault in Cardiff Bay.</p>
+        <p className="lede">Recording for solo artists, bands and instrumentalists, with expert engineering and creative guidance — inside a hidden 1926 bank vault in Cardiff Bay.</p>
         <div className="heroBooking">
           <Link className="button primary" href={offerActive?"/booking?service=vocal-recording&duration=120":"/booking"}>Book a session<span aria-hidden="true"> →</span></Link>
         </div>
+        <p className="homeOffer"><Link href="/booking?mode=gift">{Date.now()<Date.parse("2026-12-26T00:00:00Z")?"Give the gift of studio time this Christmas →":"Give the gift of studio time →"}</Link></p>
         {!offerActive&&promo && <p className="homeOffer"><Link href={`/booking?service=${promo.serviceSlug}&duration=${promo.durationMinutes}`}>{promo.badgeText || 'Studio offer'}: {promo.durationMinutes / 60} hours for £{promo.offerPricePence / 100} · {promo.ctaText || 'View offer'} →</Link></p>}
         <div className="heroProof"><span><b>600+</b> artists</span><i/><span><b>6+</b> years developing talent</span><i/><span>Engineer included</span></div>
       </div>
@@ -73,9 +74,9 @@ export default async function Home(){
           <div className={styles.actions}><Link className="button primary" href="/enquire?call=1">Talk to us <span aria-hidden="true">↗</span></Link><Link className="textLink" href="/booking?service=vocal-recording">Book a session →</Link></div>
         </div>
         <div className={styles.questions}>
-          <details className={styles.answer}><summary>What should I bring?</summary><p>Bring your lyrics, your beat or backing track, and a couple of songs you like the sound of. If you need help with production or are still working out your ideas, talk to us before booking.</p></details>
+          <details className={styles.answer}><summary>What should I bring?</summary><p>Bring your instruments, lyrics, demos, backing tracks or project files, and a couple of musical references. Bands should check their live recording setup with us first. If you need help with production or are still working out your ideas, talk to us before booking.</p></details>
           <details className={styles.answer}><summary>What happens in the session?</summary><p>We’ll chat about your music and get you comfortable with the setup. Your engineer will guide you through recording and listen back with you. There’s room to try things, make mistakes and go again.</p></details>
-          <details className={styles.answer}><summary>What will I leave with?</summary><p>We’ll agree a realistic aim for your session. Vocal recording bookings include recording, mixing and mastering within the booked time. If your track needs more work before release, we’ll explain the next steps.</p></details>
+          <details className={styles.answer}><summary>What will I leave with?</summary><p>We’ll agree a realistic aim for your session. Studio recording bookings include recording, mixing and mastering within the booked time. If your track needs more work before release, we’ll explain the next steps.</p></details>
         </div>
       </div>
     </section>

@@ -53,7 +53,7 @@ export async function POST(req){try{
  let engineer=null;
  if(!dryHire&&b.engineerUserId){const {data:e}=await db.from('staff_profiles').select('user_id,full_name,engineer_name,email,phone,photo_url,active,role').eq('user_id',b.engineerUserId).maybeSingle();if(e?.active)engineer=e}
  const {data:id,error:re}=await db.rpc('reserve_booking',{
-  p_customer_id:customer.id,p_service_slug:serviceSlug,p_service_name:dryHire?'Studio Dry Hire':serviceSlug==='voiceover'?'Voiceover Recording':serviceSlug==='podcast-recording'?'Podcast Recording':'Vocal Recording',
+  p_customer_id:customer.id,p_service_slug:serviceSlug,p_service_name:dryHire?'Studio Dry Hire':serviceSlug==='voiceover'?'Voiceover Recording':serviceSlug==='podcast-recording'?'Podcast Recording':'Studio Recording',
   p_booking_date:b.date,p_start_time:b.start,p_end_time:b.end,p_duration_minutes:duration,
   p_genre:null,p_notes:String(b.notes||'').slice(0,2000)||null,p_amount_pence:amount,p_hold_expires_at:null,
   p_harmful_music_policy_accepted:true

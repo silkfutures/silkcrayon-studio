@@ -775,3 +775,5 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
  .servicesV12 .serviceMeta>a{grid-column:2;grid-row:1;min-height:44px;display:flex;align-items:center}
  .heroV12:has(.recordingHomeOffer){height:auto;max-height:none;padding-bottom:48px}
 }
+
+.hoursStoreFields select{width:100%;background:#070608;color:#fff;border:1px solid #3a323e;border-radius:11px;padding:13px;font:inherit}.hoursStoreFields small.storeFine{margin:0;line-height:1.5}
