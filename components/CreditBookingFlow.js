@@ -1,6 +1,6 @@
 "use client";
 import {useEffect,useMemo,useState} from 'react';
-const services={"vocal-recording":{name:'Vocal Recording',durations:[60,120,180,240]},"full-day":{name:'Full Day Studio',durations:[480]}};
+const services={"vocal-recording":{name:'Studio Recording',durations:[60,120,180,240]},"full-day":{name:'Full Day Studio',durations:[480]}};
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 function days(n=14){const a=[],d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+1);while(a.length<n){if(d.getDay()!==0)a.push(new Date(d));d.setDate(d.getDate()+1)}return a}
 const dl=m=>m===60?'1 hour':m<480?`${m/60} hours`:'Full day · 8 hours';

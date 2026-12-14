@@ -9,7 +9,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 
 const services = {
- "vocal-recording": {name:"Vocal Recording", description:"Engineer included.",durations:[60,120,180,240,300,360,420,480]},
+ "vocal-recording": {name:"Studio Recording", description:"Vocals, instruments and music projects. Engineer included. Bands welcome — ask us about your live setup before booking.",durations:[60,120,180,240,300,360,420,480]},
  "voiceover": {name:"Voiceover",description:"Engineer and recording files included. Editing quoted separately.",durations:[60,120,180,240,300,360,420,480]},
  "full-day": {name:"Full Day Studio",description:"A full day in the studio with an engineer.",durations:[480]},
  "artist-development": {name:"Artist Development",description:"One hour of guidance on your music and releases.",durations:[60]},

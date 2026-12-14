@@ -95,3 +95,17 @@ body:has(.bookingPage) .studioContact{position:relative;inset:auto;margin:0 14px
 .bookingModeSwitch button strong{display:block;font-size:14px}
 .bookingModeSwitch button small{display:block;margin-top:4px;font-size:12px;line-height:1.45;font-weight:400;color:var(--muted)}
 .bookingModeSwitch button.selected small{color:#c9b8d6}
+
+/* Gift cards sit alongside sessions and passes, rather than below checkout. */
+.bookingModeSwitch{grid-template-columns:repeat(3,minmax(0,1fr))}
+.bookingModeSwitch .giftMode strong{color:#dec0ff}
+.bookingModeGift{background:linear-gradient(145deg,#21172b,#130f18 65%);border-color:#6b4a85}
+.bookingPage .bookingModePass .hoursStore{min-width:0}
+@media(max-width:640px){
+ .bookingModeSwitch{gap:3px}
+ .bookingModeSwitch button{padding:10px 8px}
+ .bookingModeSwitch button strong{font-size:13px}
+ .bookingModeSwitch button small{font-size:11px}
+ .bookingModePass{padding:14px}
+ .bookingModePass .hoursStore{padding:14px;border-radius:12px}
+}

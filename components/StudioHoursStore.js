@@ -17,7 +17,7 @@ export default function StudioHoursStore({gift=false,offer=false,relaunch40=fals
  const listPrice=pass?studioPassComparisonPrice(hours,now)/100:hours*hourlyPrice;
  const saving=Math.max(0,listPrice-price);
  const effective=price/hours;
- const title=relaunch40?"RELAUNCH40 · PRIVATE OFFER":offer?"RELAUNCH OFFER":gift?"GIFT":pass?"30-DAY STUDIO PASS":"STUDIO HOUR PACK";
+ const title=relaunch40?"RELAUNCH40 · PRIVATE OFFER":offer?"RELAUNCH OFFER":gift?"STUDIO GIFT CARD":pass?"30-DAY STUDIO PASS":"STUDIO HOUR PACK";
 
  async function submit(e){
   e.preventDefault();setBusy(true);setMsg("Opening secure checkout…");
@@ -26,7 +26,7 @@ export default function StudioHoursStore({gift=false,offer=false,relaunch40=fals
    buyerName:String(fd.get("buyerName")||""),buyerEmail:String(fd.get("buyerEmail")||""),
    recipientName:gift?String(fd.get("recipientName")||""):String(fd.get("buyerName")||""),
    recipientEmail:gift?String(fd.get("recipientEmail")||""):String(fd.get("buyerEmail")||""),
-   message:gift?String(fd.get("message")||""):""};
+   message:gift?String(fd.get("message")||""):"",giftDelivery:gift?String(fd.get("giftDelivery")||"recipient"):"recipient"};
   try {
   const r=await fetch("/api/store/checkout",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)});
   const j=await r.json().catch(()=>({}));
@@ -51,9 +51,9 @@ export default function StudioHoursStore({gift=false,offer=false,relaunch40=fals
    <div className="hoursStoreFields">
     <label><span>{gift?"Your name":"Name"}</span><input required name="buyerName" maxLength="120"/></label>
     <label><span>{gift?"Your email":"Email"}</span><input required type="email" name="buyerEmail" maxLength="254"/></label>
-    {gift&&<><label><span>Recipient name</span><input required name="recipientName" maxLength="120"/></label><label><span>Recipient email</span><input required type="email" name="recipientEmail" maxLength="254"/></label><label className="full"><span>Gift message · optional</span><textarea name="message" rows="3" maxLength="500" placeholder="A few words from you…"/></label></>}
+    {gift&&<><label><span>Recipient name</span><input required name="recipientName" maxLength="120"/></label><label><span>Recipient email</span><input required type="email" name="recipientEmail" maxLength="254"/></label><label className="full"><span>Gift delivery</span><select name="giftDelivery" defaultValue="buyer"><option value="buyer">Email me the gift card to give later</option><option value="recipient">Email the recipient immediately</option></select><small className="storeFine">Hours are credited to the recipient on payment. If you choose to receive the gift card yourself, we will not email the recipient.</small></label><label className="full"><span>Gift message · optional</span><textarea name="message" rows="3" maxLength="500" placeholder="A few words from you…"/></label></>}
    </div>
-   <div className="hoursStoreSummary"><div><small>{title}</small><b>{hours} hour{hours===1?"":"s"} · £{price}</b><span>{relaunch40?"One per customer. Buy 30 Oct–2 Nov; record by 30 Nov 2026. Subject to availability.":offer?"One per customer. Buy now and choose the date later.":gift?"No date required. Hours stay on the artist’s Silkcrayon account until they book.":pass?"Sessions must take place within 30 days of purchase. Unused pass hours expire.":"Use the balance across future sessions."}</span></div><button className="button primary" disabled={busy}>{busy?"Opening checkout…":relaunch40?"Get 2 hours for £80 →":offer?`Get 2 hours for £${relaunchPrice} →`:gift?"Buy gift →":pass?"Buy hour pass →":"Buy hour pack →"}</button></div>
+   <div className="hoursStoreSummary"><div><small>{title}</small><b>{hours} hour{hours===1?"":"s"} · £{price}</b><span>{relaunch40?"One per customer. Buy 30 Oct–2 Nov; record by 30 Nov 2026. Subject to availability.":offer?"One per customer. Buy now and choose the date later.":gift?"No date required. Hours stay on the artist’s Silkcrayon account until they book.":pass?"Sessions must take place within 30 days of purchase. Unused pass hours expire.":"Use the balance across future sessions."}</span></div><button className="button primary" disabled={busy}>{busy?"Opening checkout…":relaunch40?"Get 2 hours for £80 →":offer?`Get 2 hours for £${relaunchPrice} →`:gift?"Buy gift card →":pass?"Buy hour pass →":"Buy hour pack →"}</button></div>
    {msg&&<p className="muted">{msg}</p>}
    <button type="submit" value="hosted" className="onsiteHostedFallback" disabled={busy}>Use separate Stripe checkout</button>
  </form>{checkout&&<OnsiteCheckout checkout={checkout} onBack={()=>{setCheckout(null);setMsg("");}}/>}</>

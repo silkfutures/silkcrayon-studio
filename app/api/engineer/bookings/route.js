@@ -63,7 +63,7 @@ export async function POST(req){
   const end=hhmm(minutes+hours*60);
   const expiry=new Date(Date.now()+23*60*60*1000);
   const {data:id,error:reserveError}=await db.rpc('reserve_booking',{
-   p_customer_id:customer.id,p_service_slug:'vocal-recording',p_service_name:'Vocal Recording',
+   p_customer_id:customer.id,p_service_slug:'vocal-recording',p_service_name:'Studio Recording',
    p_booking_date:date,p_start_time:start,p_end_time:end,p_duration_minutes:hours*60,
    p_genre:null,p_notes:String(body.notes||'').slice(0,1000)||null,p_amount_pence:amountPence,
    p_hold_expires_at:expiry.toISOString(),p_harmful_music_policy_accepted:true
@@ -86,7 +86,7 @@ export async function POST(req){
   const {data:payment,error:paymentError}=await db.from('studio_payments').insert({
    customer_id:customer.id,booking_id:id,created_by_user_id:ctx.user.id,
    created_by_name:ctx.profile.full_name,kind:'session',
-   description:`Engineer booking · Vocal Recording · ${date} ${start}`,
+   description:`Engineer booking · Studio Recording · ${date} ${start}`,
    amount_pence:amountPence,list_amount_pence:amountPence,hours_credit:0,status:'pending',
    discount_code:'none',discount_percent:0,discount_amount_pence:0
   }).select('id').single();
@@ -97,7 +97,7 @@ export async function POST(req){
    client_reference_id:payment.id,
    metadata:{studio_payment_id:payment.id,booking_id:id,customer_id:customer.id,payment_kind:'session'},
    line_items:[{quantity:1,price_data:{currency:'gbp',unit_amount:amountPence,
-    product_data:{name:'Silkcrayon — Vocal Recording',description:`${date} · ${start}–${end}${minutes+hours*60>=1440?' (next day)':''} · Cardiff Bay`}}}],
+    product_data:{name:'Silkcrayon — Studio Recording',description:`${date} · ${start}–${end}${minutes+hours*60>=1440?' (next day)':''} · Cardiff Bay`}}}],
    success_url:`${BASE}/booking/success?session_id={CHECKOUT_SESSION_ID}`,
    cancel_url:`${BASE}/booking`
   });

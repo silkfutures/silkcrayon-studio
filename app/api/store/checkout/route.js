@@ -1,4 +1,4 @@
-import {recordingOfferActive,standardStudioHourlyPence,discountedCheckoutClosing,RECORDING_OFFER_END_MS,PRICING_TRANSITION_MESSAGE} from '../../../../lib/recordingOffer';
+import {standardStudioHourlyPence} from '../../../../lib/recordingOffer';
 import {studioPassPrice,studioPassComparisonPrice} from "../../../../lib/studioPassPricing";
 import {createWebsiteCheckout} from '../../../../lib/onsiteCheckout';
 import {publicFormGuard} from "../../../../lib/publicFormGuard";
@@ -37,9 +37,10 @@ export async function POST(req){
 
   const buyerName=clean(b.buyerName,120);
   const buyerEmail=clean(b.buyerEmail).toLowerCase();
-  const recipientName=clean(b.recipientName||buyerName,120);
-  const recipientEmail=clean(b.recipientEmail||buyerEmail).toLowerCase();
+  const recipientName=clean(kind==="gift"?b.recipientName:b.recipientName||buyerName,120);
+  const recipientEmail=clean(kind==="gift"?b.recipientEmail:b.recipientEmail||buyerEmail).toLowerCase();
   const message=clean(b.message,500);
+  const giftDelivery=kind==="gift"&&b.giftDelivery==="buyer"?"buyer":"recipient";
   if(!buyerName||!buyerEmail.includes("@")||!recipientName||!recipientEmail.includes("@")){
    return NextResponse.json({error:"Enter valid name and email details."},{status:400});
   }
@@ -73,8 +74,6 @@ export async function POST(req){
   }
   const pricing=await getStudioSettings();
   const priceNow=Date.now();
-  const cutoffApplies=kind==="studio_pass"&&recordingOfferActive(priceNow);
-  if(cutoffApplies&&discountedCheckoutClosing(priceNow))return NextResponse.json({error:PRICING_TRANSITION_MESSAGE},{status:409});
   const listAmount=kind==="studio_pass"?studioPassComparisonPrice(hours,priceNow):Math.round(hours*standardStudioHourlyPence(pricing.studioHourlyPricePence,priceNow));
   const amount=kind==="relaunch40"?8000:kind==="relaunch"?Number(relaunch.offer_price_pence):kind==="project_pass"?22500:kind==="studio_pass"?studioPassPrice(hours,priceNow):listAmount;
   const description=kind==="gift"
@@ -107,17 +106,16 @@ export async function POST(req){
     :kind==="project_pass"?"6 prepaid studio hours, engineer included — book later":kind==="studio_pass"?"Engineer included. Sessions must take place within 30 calendar days of payment; unused hours expire.": `${hours} prepaid studio hours — choose your sessions later`;
 
   const {session,response:checkoutResponse}=await createWebsiteCheckout(stripe,{
-   ...(cutoffApplies?{expires_at:Math.min(RECORDING_OFFER_END_MS/1000,Math.ceil(Date.now()/1000)+31*60)}:{}),
    mode:"payment",invoice_creation:{enabled:true},customer_email:buyerEmail,
    client_reference_id:payment.id,
    metadata:{
     studio_payment_id:payment.id,customer_id:customer.id,payment_kind:kind,
     hours_credit:String(hours),buyer_name:buyerName,recipient_name:recipientName,
-    recipient_email:recipientEmail,gift_message:message,offer_code:kind==="relaunch40"?"RELAUNCH40":kind==="relaunch"?relaunch.code:""
+    recipient_email:recipientEmail,gift_message:message,gift_delivery:giftDelivery,offer_code:kind==="relaunch40"?"RELAUNCH40":kind==="relaunch"?relaunch.code:""
    },
    line_items:[{quantity:1,price_data:{currency:"gbp",unit_amount:amount,product_data:{name:productName,description:productDescription}}}],
    success_url:kind==="relaunch40"?`${base}/relaunch40?paid=1&session_id={CHECKOUT_SESSION_ID}`:kind==="relaunch"?`${base}/relaunch-offer?paid=1&session_id={CHECKOUT_SESSION_ID}`:`${base}/${kind==="gift"?"gift-studio-time":kind==="studio_pass"?"studio-pass":"buy-hours"}?paid=1&hours=${hours}&session_id={CHECKOUT_SESSION_ID}`,
-   cancel_url:kind==="relaunch40"?`${base}/relaunch40?cancelled=1`:kind==="relaunch"?`${base}/relaunch-offer?cancelled=1`:`${base}/${kind==="gift"?"gift-studio-time":kind==="studio_pass"?"studio-pass":"buy-hours"}?cancelled=1`
+   cancel_url:kind==="relaunch40"?`${base}/relaunch40?cancelled=1`:kind==="relaunch"?`${base}/relaunch-offer?cancelled=1`:`${base}/${kind==="gift"?"booking?mode=gift&":kind==="studio_pass"?"booking?mode=pass&":"buy-hours?"}cancelled=1`
   },{onsite:b.checkoutMode==='onsite',origin:req.headers.get('origin')||new URL(req.url).origin});
 
   await db.from("studio_payments").update({stripe_checkout_session_id:session.id}).eq("id",payment.id);
