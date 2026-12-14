@@ -1,0 +1,28 @@
+.wrap{display:grid;gap:14px;min-width:0}
+.wrap p{margin:0;color:#b4aabc;font-size:14px;line-height:1.6}
+.primary,.secondary{font:inherit;font-weight:700;border-radius:10px;padding:12px 16px;min-height:44px;cursor:pointer}
+.primary{background:#c394ff;color:#170b22;border:1px solid #c394ff}
+.secondary{background:transparent;color:#f4eef8;border:1px solid #574963}
+.primary:disabled,.secondary:disabled{opacity:.5;cursor:not-allowed}
+.toolbar,.actions{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.toolbar h3{margin:0;font-size:18px}
+.actions{padding:12px 0}
+.check,.selectLabel{display:flex;gap:12px;align-items:center;min-width:0;cursor:pointer;line-height:1.45}
+.check input,.selectLabel input{width:20px;height:20px;flex:0 0 20px;accent-color:#c394ff;margin:0}
+.selectRow{display:block!important}
+.selectLabel{width:100%;padding:5px 0}
+.selectLabel span{min-width:0}
+.selectLabel small{display:block}
+.review{display:grid;gap:16px;min-width:0}
+.reviewCard{display:grid;gap:12px;padding:16px;margin:0;min-width:0;background:#100d14;border:1px solid #44384f;border-radius:12px}
+.reviewCard legend{font-weight:700;padding:0 7px}
+.reviewCard small{color:#b4aabc;font-size:13px}
+.reviewCard label{display:grid;gap:6px;min-width:0;color:#d5ccdc;font-size:13px}
+.reviewCard input,.reviewCard select,.reviewCard textarea{box-sizing:border-box;width:100%;min-width:0;background:#09070c;border:1px solid #44384f;border-radius:8px;min-height:44px;color:#f4eef8;padding:10px;font:inherit;font-size:16px;color-scheme:dark}
+.fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:12px}
+.reviewCard textarea{resize:vertical}
+.confirm,.result{display:grid;gap:12px;border:1px solid #574069;background:#19111f;border-radius:12px;padding:16px;color:#f4eef8}
+.confirm .check{align-items:flex-start}
+.result b{color:#d9b8ff}
+.wrap :is(button,input,select,textarea):focus-visible{outline:2px solid #c394ff;outline-offset:3px}
+@media(max-width:480px){.fields{grid-template-columns:minmax(0,1fr)}.actions .primary{flex:1}.wrap>.primary,.review>.primary{width:100%}}

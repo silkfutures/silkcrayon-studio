@@ -7,13 +7,32 @@ import { recordBookingEvent } from '../../../../lib/bookingEvents';
 import { getStudioSettings } from '../../../../lib/studioSettings';
 import { recalcProjectRecordingHours } from '../../../../lib/projectSessions';
 import { createPayoutsForReport, processDuePayouts } from '../../../../lib/engineerPayouts';
+import {prepareBatchReport} from '../../../../lib/batchSessionReports';
+import {londonToday} from '../../../../lib/time';
 
 export async function POST(req){
  try{
   const ctx=await getStaffContext();
   if(!ctx)return NextResponse.json({error:'Staff access required.'},{status:403});
-  const b=await req.json();
+  let b=await req.json();
   const db=getAdminDb();
+  const batch=b?.batchReport===true;
+  let batchBooking=null;
+  if(batch){
+   if(!['owner','engineer'].includes(ctx.profile.role))return NextResponse.json({error:'Staff access required.'},{status:403});
+   const origin=req.headers.get('origin');
+   if(origin&&origin!==new URL(req.url).origin)return NextResponse.json({error:'Invalid origin.'},{status:403});
+   if(typeof b.bookingId!=='string'||!b.bookingId)return NextResponse.json({error:'Choose a booking.'},{status:400});
+   const {data:booking,error:bookingError}=await db.from('bookings').select('*,customers(artist_name,full_name),session_reports(id)').eq('id',b.bookingId).maybeSingle();
+   if(bookingError)throw bookingError;
+   if(!booking)return NextResponse.json({error:'Session not found.'},{status:404});
+   if(ctx.profile.role==='engineer'&&booking.engineer_user_id!==ctx.user.id)return NextResponse.json({error:'This booking is not assigned to you.'},{status:403});
+   const {data:lastTaskEvent,error:taskError}=await db.from('booking_events').select('event_type').eq('booking_id',booking.id).in('event_type',['report_dismissed','report_restored']).order('created_at',{ascending:false}).limit(1).maybeSingle();
+   if(taskError)throw taskError;
+   const prepared=prepareBatchReport({booking,input:b,ctx,dismissed:lastTaskEvent?.event_type==='report_dismissed',today:londonToday()});
+   if(prepared.error)return NextResponse.json({error:prepared.error},{status:prepared.status});
+   b=prepared.body;batchBooking=booking;
+  }
   let engineerUserId=null;
   let engineer='';
 
@@ -41,10 +60,11 @@ export async function POST(req){
   const issuesFlagged=b.issuesFlagged==='yes',issuesNote=issuesFlagged?String(b.issuesNote||'').trim().slice(0,1000):null;
   if(issuesFlagged&&!issuesNote)return NextResponse.json({error:'Describe the issue so the owner can review the payment.'},{status:400});
   if(b.bookingId){
-   const {data:booking,error:be}=await db.from('bookings').select('*').eq('id',b.bookingId).single();bookingBefore=booking;
+   const {data:booking,error:be}=batchBooking?{data:batchBooking,error:null}:await db.from('bookings').select('*').eq('id',b.bookingId).single();bookingBefore=booking;
    if(be)throw be;
    if(['cancelled','no_show'].includes(booking.status))return NextResponse.json({error:'This session is cancelled or marked no-show.'},{status:409});
-   const {data:existingReport}=await db.from('session_reports').select('id').eq('booking_id',booking.id).limit(1).maybeSingle();
+   const {data:existingReport,error:existingReportError}=await db.from('session_reports').select('id').eq('booking_id',booking.id).limit(1).maybeSingle();
+   if(existingReportError)throw existingReportError;
    if(existingReport)return NextResponse.json({error:'This session already has a report.'},{status:409});
    if(ctx.profile.role==='engineer'&&booking.engineer_user_id!==ctx.user.id)return NextResponse.json({error:'This booking is not assigned to you.'},{status:403});
    customerId=booking.customer_id||null;projectId=booking.project_id||null;
@@ -95,7 +115,8 @@ export async function POST(req){
   if(b.bookingId){
    const bookingPatch={status:'completed',assigned_engineer:engineer};
    if(engineerUserId)bookingPatch.engineer_user_id=engineerUserId;
-   await db.from('bookings').update(bookingPatch).eq('id',b.bookingId);
+   const {error:bookingSaveError}=await db.from('bookings').update(bookingPatch).eq('id',b.bookingId);
+   if(bookingSaveError)throw new Error('Report saved, but the booking could not be completed. Check the session before retrying.');
    const {data:done}=await db.from('bookings').select('*,customers(*)').eq('id',b.bookingId).maybeSingle();
    if(done){await recordBookingEvent({db,booking:done,eventType:'completed',note:b.workCompleted||null,ctx});}
    if(bookingBefore&&!['completed','cancelled','no_show'].includes(bookingBefore.status)){
@@ -103,7 +124,7 @@ export async function POST(req){
     if(payout.created)after(()=>processDuePayouts(getAdminDb(),{limit:5}).catch(e=>console.error('Payout runner failed',e?.message||e)));
    }
    if(projectId){await recalcProjectRecordingHours(db,projectId);const {data:project}=await db.from('studio_projects').select('status').eq('id',projectId).maybeSingle();if(project&&['accepted','deposit_due','scheduled'].includes(project.status))await db.from('studio_projects').update({status:'recording',updated_at:new Date().toISOString()}).eq('id',projectId);}
-   if(done?.customers?.email){
+   if(done?.customers?.email&&(!batch||b.sendFollowup)){
     const pricing=await getStudioSettings();const msg=sessionFollowupEmail(done,done.customers,pricing);
     await sendLoggedNotification({booking:done,customer:done.customers,type:'session_followup',...msg});
    }
