@@ -20,7 +20,7 @@ export default async function Services() {
     ["Studio recording", "For solo artists, bands and instrumentalists. Engineer included; mixing and mastering within your session. Contact us first to discuss full-band and live instrument setups.", recordingRateLabel(pricing.studioHourlyPricePence), "/booking?service=vocal-recording", "Book recording"],
     ["Studio dry hire", "Run your own session or bring your engineer.", `${dryHireRate}/hour · 2-hour minimum`, "/dry-hire-cardiff", "View dry hire"],
     ["Voiceover & narration", "Record speech or audiobook narration with an engineer. WAV files included. Editing is quoted separately.", `${voiceoverRate}/hour`, "/booking?service=voiceover", "Book voiceover"],
-    ["Studio hour pass", "Spread 4–8 prepaid recording hours across visits within 30 days. Engineer included.", `${formatGBP(studioPassHourlyPence())}/hour`, "/booking?mode=pass", "Choose a pass"],
+    ["Studio hour pass", "Buy 4–8 prepaid recording hours to use within 30 days. The more hours you buy, the lower the hourly rate. Engineer included.", `${formatGBP(studioPassHourlyPence(4))}–${formatGBP(studioPassHourlyPence(8))}/hour`, "/booking?mode=pass", "Choose a pass"],
     ["Studio gift cards", "Give someone recording time. They choose their session date later.", `From ${formatGBP(pricing.studioHourlyPricePence)}`, "/booking?mode=gift", "Buy a gift card"]
   ];
   const projects = [

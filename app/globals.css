@@ -777,3 +777,14 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 }
 
 .hoursStoreFields select{width:100%;background:#070608;color:#fff;border:1px solid #3a323e;border-radius:11px;padding:13px;font:inherit}.hoursStoreFields small.storeFine{margin:0;line-height:1.5}
+
+/* Each pass tier shows its total and effective hourly rate. */
+.hourWheelTicks.passTicks{grid-template-columns:repeat(5,minmax(0,1fr))}
+.hourPackScale.passScale{grid-template-columns:repeat(5,minmax(0,1fr))}
+.hourPackScale button{border:1px solid #29232d;padding:9px 6px;text-align:center;font:inherit;font-size:11px;color:#b6aebc;background:transparent;cursor:pointer;min-width:0;border-radius:6px}
+.hourPackScale button b,.hourPackScale button small{display:block;font-size:inherit;line-height:1.5}
+.hourPackScale button small{color:#a49aac;margin-top:3px}
+.hourPackScale button.active{border-color:#C394FF;color:#fff;background:#120c18}
+.hourPackScale button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(max-width:800px){.hourPackScale.passScale{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.hourWheel{padding:12px}.hourWheelReadout{gap:10px}.hourWheelReadout b{font-size:26px}.hourWheelPrice strong{font-size:32px}.hourWheelPrice span{font-size:11px}}

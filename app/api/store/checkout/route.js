@@ -74,8 +74,8 @@ export async function POST(req){
   }
   const pricing=await getStudioSettings();
   const priceNow=Date.now();
-  const listAmount=kind==="studio_pass"?studioPassComparisonPrice(hours,priceNow):Math.round(hours*standardStudioHourlyPence(pricing.studioHourlyPricePence,priceNow));
-  const amount=kind==="relaunch40"?8000:kind==="relaunch"?Number(relaunch.offer_price_pence):kind==="project_pass"?22500:kind==="studio_pass"?studioPassPrice(hours,priceNow):listAmount;
+  const listAmount=kind==="studio_pass"?studioPassComparisonPrice(hours):Math.round(hours*standardStudioHourlyPence(pricing.studioHourlyPricePence,priceNow));
+  const amount=kind==="relaunch40"?8000:kind==="relaunch"?Number(relaunch.offer_price_pence):kind==="project_pass"?22500:kind==="studio_pass"?studioPassPrice(hours):listAmount;
   const description=kind==="gift"
    ? `${hours} studio hour${hours===1?"":"s"} — gift from ${buyerName}`
    :kind==="relaunch40"?"2 studio hours — RELAUNCH40":kind==="relaunch"
