@@ -157,3 +157,7 @@ body:has(.bookingPage) .studioContact{position:relative;inset:auto;margin:0 14px
 @media (prefers-reduced-motion:reduce){
   .bookingPage .checkoutBar.ready {animation:none}
 }
+
+.bookingMode .redeemHours{display:flex;gap:4px 8px;flex-wrap:wrap;align-items:center;justify-content:center;min-height:44px;margin:-6px 0 18px;padding:8px 12px;color:#c8bdce;font-size:14px;line-height:1.5}
+.bookingMode .redeemHours strong{color:#d3aeff}
+.bookingMode .redeemHours:hover strong{text-decoration:underline}

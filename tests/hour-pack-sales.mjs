@@ -12,7 +12,7 @@ assert.equal(hourPackFulfilment(paid,[],pass,now).warning,true);
 assert.equal(hourPackFulfilment({...paid,description:'4 prepaid studio hours'},credit,null,now).remaining,null);
 const calls=[];
 const data={studio_payments:{data:[paid],count:1},credit_ledger:{data:credit},studio_pass_purchases:{data:[pass]}};
-const db={from(table){const q={then(resolve,reject){return Promise.resolve(data[table]).then(resolve,reject)}};for(const fn of ['select','eq','gt','order','range','in'])q[fn]=(...args)=>{calls.push([table,fn,...args]);return q};return q;}};
+const db={from(table){const q={then(resolve,reject){return Promise.resolve(data[table]).then(resolve,reject)}};for(const fn of ['select','eq','gt','is','order','range','in'])q[fn]=(...args)=>{calls.push([table,fn,...args]);return q};return q;}};
 const result=await loadHourPackSales(db,{page:2,size:20});
 assert.equal(result.count,1);
 assert.equal(result.sales[0].id,'paid');

@@ -1,51 +1,161 @@
 "use client";
-import {useEffect,useMemo,useState} from 'react';
-const services={"vocal-recording":{name:'Studio Recording',durations:[60,120,180,240,300,360,420,480]},"full-day":{name:'Full Day Studio',durations:[480]}};
-function days(n=14){
- const today=new Intl.DateTimeFormat('en-CA',{year:'numeric',month:'2-digit',day:'2-digit',timeZone:'Europe/London'}).format(new Date());
- const d=new Date(today+'T12:00:00Z'),a=[];
- for(let i=0;i<n;i++){d.setUTCDate(d.getUTCDate()+1);a.push(d.toISOString().slice(0,10));}
- return a;
+
+import {useEffect, useState} from 'react';
+import {SERVICES} from '../lib/services';
+import {formatUkDate, formatUkDateTime} from '../lib/dates';
+import {futureStudioSlot, lastBookingDate} from '../lib/creditBooking';
+
+const recording = SERVICES['vocal-recording'];
+const fullDay = SERVICES['full-day'];
+
+function quickDates(today) {
+  const day = new Date(today + 'T12:00:00Z');
+  return Array.from({length:14}, () => {
+    const value = day.toISOString().slice(0, 10);
+    day.setUTCDate(day.getUTCDate() + 1);
+    return value;
+  });
 }
-const display=(date,opts)=>new Intl.DateTimeFormat('en-GB',{...opts,timeZone:'UTC'}).format(new Date(date+'T12:00:00Z'));
-const dl=m=>m===60?'1 hour':m===480?'8 hours':`${m/60} hours`;
-export default function CreditBookingFlow({balance,initialHours=1}){
- const quick=useMemo(()=>days(),[]),requested=Number(initialHours)*60;
- const initialDuration=services['vocal-recording'].durations.includes(requested)&&requested/60<=balance?requested:60;
- const [service,setService]=useState('vocal-recording'),[duration,setDuration]=useState(initialDuration),[date,setDate]=useState(quick[0]),[slots,setSlots]=useState([]),[slot,setSlot]=useState(null),[loading,setLoading]=useState(false),[availabilityError,setAvailabilityError]=useState(''),[error,setError]=useState(''),[busy,setBusy]=useState(false),[done,setDone]=useState(false),[refresh,setRefresh]=useState(0);
- useEffect(()=>{
-  const controller=new AbortController();
-  setLoading(true);setSlot(null);setSlots([]);setAvailabilityError('');
-  if(!date){setLoading(false);return ()=>controller.abort();}
-  fetch(`/api/availability?date=${encodeURIComponent(date)}&service=${service}&duration=${duration}`,{signal:controller.signal,cache:'no-store'})
-   .then(async r=>{const j=await r.json();if(!r.ok)throw new Error(j.error||'Could not load availability.');if(!controller.signal.aborted)setSlots(j.slots||[]);})
-   .catch(e=>{if(!controller.signal.aborted)setAvailabilityError(e.message||'Could not load availability.')})
-   .finally(()=>{if(!controller.signal.aborted)setLoading(false)});
-  return ()=>controller.abort();
- },[date,duration,service,refresh]);
- function changeService(next){setService(next);if(!services[next].durations.includes(duration))setDuration(services[next].durations[0]);setSlot(null);setError('')}
- function changeDuration(next){setDuration(next);setSlot(null);setError('')}
- function changeDate(next){setDate(next);setSlot(null);setError('')}
- async function book(){
-  if(!slot||busy||loading||balance<duration/60)return;
-  setBusy(true);setError('');
-  try{
-   const r=await fetch('/api/customer/credits-booking',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({service,duration,date,start:slot.start,end:slot.end})});
-   const j=await r.json();
-   if(!r.ok){if(r.status===401){location.href='/account/login?next=book';return}throw new Error(j.error||'Could not book.')}
-   setDone(true);setTimeout(()=>location.href='/account?credits=booked',700);
-  }catch(e){setError(e.message||'Could not book. Please check My Studio before retrying.')}
-  finally{setBusy(false)}
- }
- const needed=duration/60;
- return <div className="creditBookFlow">{done?<div className="portalNotice success"><b>Booked.</b><span>Your studio hours have been used and your confirmation email is on its way.</span></div>:<>
-  <div className="creditBalanceBar"><span>Available</span><b>{balance}h</b></div>
-  {balance<1&&<div className="portalNotice"><b>No bookable hours on this account yet.</b><span>If you just bought a pass, confirm that you signed in with the checkout email. Do not pay again. Refresh once payment is confirmed, or contact the studio.</span></div>}
-  <div className="creditStep"><small>01</small><h2>Choose session</h2><div className="optionGrid">{Object.entries(services).map(([k,v])=><button type="button" className={`option ${service===k?'active':''}`} key={k} disabled={busy||(k==='full-day'&&balance<8)} onClick={()=>changeService(k)}><b>{v.name}</b></button>)}</div></div>
-  <div className="creditStep"><small>02</small><h2>Choose hours</h2><div className="durationRow">{services[service].durations.map(x=><button type="button" className={duration===x?'activePill':'pill'} key={x} disabled={busy||balance<x/60} onClick={()=>changeDuration(x)}>{dl(x)} · {x/60}h credit</button>)}</div></div>
-  <div className="creditStep"><small>03</small><h2>Pick a day</h2><div className="dateGrid">{quick.map(x=><button type="button" className={`dateCard ${date===x?'selected':''}`} key={x} disabled={busy} onClick={()=>changeDate(x)}><span>{display(x,{weekday:'short'})}</span><b>{display(x,{day:'numeric'})}</b><small>{display(x,{month:'short'})}</small></button>)}</div><label className="field"><span>Or choose another date (UK time)</span><input type="date" min={quick[0]} value={date} disabled={busy} onChange={e=>changeDate(e.target.value)}/></label><p className="muted">30-day passes must be used for sessions within their validity period.</p></div>
-  <div className="creditStep"><small>04</small><h2>Pick a time</h2>{loading?<p className="muted">Checking the diary…</p>:availabilityError?<div role="alert" className="errorBox">{availabilityError} <button type="button" className="button outline small" onClick={()=>setRefresh(v=>v+1)}>Retry</button></div>:!slots.length?<p className="muted">{date?'No available times for this duration. Try a different date or fewer hours.':'Choose a date to see available times.'}</p>:<div className="slotGrid">{slots.map(s=><button type="button" className={`slot ${slot?.start===s.start?'selected':''}`} key={s.start} disabled={busy} onClick={()=>setSlot(s)}>{s.start}</button>)}</div>}</div>
-  {error&&<div role="alert" className="errorBox">{error}</div>}
-  <div className="creditCheckout"><div><small>Uses from your balance</small><b>{needed} studio hour{needed===1?'':'s'}</b></div><button className="button primary" disabled={!slot||balance<needed||busy||loading||!date||date<quick[0]} onClick={book}>{busy?'Booking…':'Book with hours →'}</button></div>
- </>}</div>
+
+export default function CreditBookingFlow({credit, today, initialHours = 1}) {
+  const {balance, expiries} = credit;
+  const days = quickDates(today);
+  const initialDuration = recording.durations.includes(initialHours * 60) && initialHours <= balance
+    ? initialHours * 60 : 60;
+  const [service, setService] = useState(recording.slug);
+  const [duration, setDuration] = useState(initialDuration);
+  const [date, setDate] = useState(lastBookingDate(credit, initialDuration/60) === today ? today : days[1]);
+  const [slot, setSlot] = useState(null);
+  const [diary, setDiary] = useState(null);
+  const [retry, setRetry] = useState(0);
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState(false);
+  const needed = duration / 60;
+  const latest = lastBookingDate(credit, needed);
+  const validDate = date >= today && (!latest || date <= latest);
+  const query = validDate ? `date=${date}&service=${service}&duration=${duration}` : '';
+  const current = query && diary?.query === query ? diary : null;
+
+  function resetSelection() {
+    setSlot(null);
+    setError('');
+    setDiary(null);
+    setRetry(n => n + 1);
+  }
+
+  useEffect(() => {
+    if (!query) return;
+    const controller = new AbortController();
+    async function checkDiary() {
+      try {
+        const response = await fetch('/api/availability?' + query, {signal:controller.signal, cache:'no-store'});
+        const data = await response.json();
+        if (!response.ok || !Array.isArray(data.slots)) throw new Error();
+        const slots = data.slots.filter(item => futureStudioSlot(date, item.start));
+        if (!controller.signal.aborted) setDiary({query, slots});
+      } catch {
+        if (!controller.signal.aborted) setDiary({query, error:true});
+      }
+    }
+    checkDiary();
+    return () => controller.abort();
+  }, [query, date, retry]);
+
+  async function book() {
+    if (busy || !slot || !current?.slots?.includes(slot)) return;
+    setBusy(true);
+    setError('');
+    try {
+      const response = await fetch('/api/customer/credits-booking', {
+        method:'POST',
+        headers:{'content-type':'application/json'},
+        body:JSON.stringify({service, duration, date, start:slot.start, end:slot.end})
+      });
+      const result = await response.json();
+      if (!response.ok || !result.ok) {
+        if (response.status === 401) {window.location.assign('/account/login?next=book');return;}
+        if (response.status === 409) resetSelection();
+        setError(result.error || 'Could not confirm this booking. Check My Studio before retrying.');
+        return;
+      }
+      setDone(true);
+      window.location.assign('/account?credits=booked');
+    } catch {
+      setError('We lost the connection. Check your sessions in My Studio before trying again.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (done) return <div className="portalNotice success" role="status"><b>Session confirmed.</b><a href="/account">View My Studio</a></div>;
+
+  return <div className="creditBookFlow">
+    <div className="creditBalanceBar"><span>Available</span><b>{balance}h</b></div>
+    {expiries.map(({hours, expiresAt}, i) => <p key={i}>{hours}h of pass credit expires {formatUkDateTime(expiresAt)} UK time.</p>)}
+
+    <div className="creditStep">
+      <small>01</small><h2>Choose session</h2>
+      <div className="optionGrid">
+        {[recording, fullDay].filter(s => s.durations[0] <= balance * 60).map(s =>
+          <button type="button" key={s.slug} disabled={busy} aria-pressed={service === s.slug}
+            className={`option ${service === s.slug ? 'active' : ''}`}
+            onClick={() => {if (s.slug !== service) {resetSelection(); setService(s.slug); setDuration(s.durations[0]);}}}>
+            <b>{s.name}</b>
+          </button>)}
+      </div>
+    </div>
+    <div className="creditStep">
+      <small>02</small><h2>Choose hours</h2>
+      <div className="durationRow">
+        {SERVICES[service].durations.filter(x => x <= balance * 60).map(x =>
+          <button type="button" key={x} disabled={busy} aria-pressed={duration === x}
+            className={duration === x ? 'activePill' : 'pill'}
+            onClick={() => {if (x !== duration) {resetSelection(); setDuration(x);}}}>
+            {x/60} {x === 60 ? 'hour' : 'hours'}
+          </button>)}
+      </div>
+    </div>
+    <div className="creditStep">
+      <small>03</small><h2>Pick a day</h2>
+      <div className="dateGrid">
+        {days.filter(d => !latest || d <= latest).map(d => {
+          const day = new Date(d + 'T12:00:00Z');
+          return <button type="button" key={d} disabled={busy} aria-pressed={date === d}
+            className={`dateCard ${date === d ? 'selected' : ''}`}
+            onClick={() => {if (d !== date) {resetSelection(); setDate(d);}}}>
+            <span>{day.toLocaleDateString('en-GB', {weekday:'short', timeZone:'UTC'})}</span>
+            <b>{day.getUTCDate()}</b>
+            <small>{day.toLocaleDateString('en-GB', {month:'short', timeZone:'UTC'})}</small>
+          </button>;
+        })}
+      </div>
+      <label className="field">
+        <span>Choose from the calendar</span>
+        <input type="date" min={today} max={latest} value={date} disabled={busy}
+          onChange={event => {resetSelection(); setDate(event.target.value);}}/>
+      </label>
+      {latest && <p>Choose a session by {formatUkDate(latest, {year:true})} to use these hours.</p>}
+    </div>
+    <div className="creditStep">
+      <small>04</small><h2>Pick a time</h2>
+      {!validDate ? <p role="alert">Choose an available date within your booking window.</p>
+        : !current ? <p role="status">Checking the diary…</p>
+        : current.error ? <div role="alert"><p>We couldn’t load the diary for this day.</p><button type="button" className="pill" onClick={resetSelection}>Try again</button></div>
+        : !current.slots.length ? <p role="status">No times left for this session on {formatUkDate(date)}. Try another date or a shorter session.</p>
+        : <><p>{formatUkDate(date)} · UK time</p><div className="slotGrid">
+            {current.slots.map(s => <button type="button" key={s.start} disabled={busy}
+              className={`slot ${slot === s ? 'selected' : ''}`} aria-pressed={slot === s}
+              onClick={() => {setSlot(s); setError('');}}>{s.start}</button>)}
+          </div></>}
+    </div>
+    {error && <div role="alert" className="errorBox">{error} <a href="/account">My Studio →</a></div>}
+    <div className="creditCheckout">
+      <div><small>{slot ? `${formatUkDate(date, {short:true})} · ${slot.start}–${slot.end}` : 'Uses from your balance'}</small>
+        <b>{needed} studio hour{needed === 1 ? '' : 's'}</b></div>
+      <button type="button" className="button primary" disabled={busy || !slot || !current?.slots?.includes(slot)} onClick={book}>
+        {busy ? 'Booking…' : 'Book with hours →'}
+      </button>
+    </div>
+  </div>;
 }

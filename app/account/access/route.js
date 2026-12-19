@@ -3,10 +3,16 @@ import { getAdminDb } from '../../../lib/supabase';
 import { tokenHash, createCustomerSession } from '../../../lib/customerAuth';
 
 export async function GET(req){
+  const url=new URL(req.url);
+  const back=status=>{
+    const target=new URL('/account/login',req.url);
+    target.searchParams.set(status,'1');
+    if(url.searchParams.get('next')==='/account/book')target.searchParams.set('next','/account/book');
+    return NextResponse.redirect(target);
+  };
   try{
-    const url=new URL(req.url);
     const token=url.searchParams.get('token');
-    if(!token) return NextResponse.redirect(new URL('/account/login?invalid=1',req.url));
+    if(!token) return back('invalid');
 
     const db=getAdminDb();
     const now=new Date().toISOString();
@@ -20,9 +26,9 @@ export async function GET(req){
 
     if(error){
       console.error('Customer access lookup failed',error);
-      return NextResponse.redirect(new URL('/account/login?error=1',req.url));
+      return back('error');
     }
-    if(!access) return NextResponse.redirect(new URL('/account/login?invalid=1',req.url));
+    if(!access) return back('invalid');
 
     const session=await createCustomerSession(access.customer_id);
     const {error:updateError}=await db.from('customer_access_tokens').update({used_at:now}).eq('id',access.id);
@@ -44,6 +50,6 @@ export async function GET(req){
     return res;
   }catch(error){
     console.error('Customer magic-link login failed',error);
-    return NextResponse.redirect(new URL('/account/login?error=1',req.url));
+    return back('error');
   }
 }

@@ -21,6 +21,7 @@ export default function BookingModeChooser({promotions, pricing, pricingNow}) {
       <button type="button" className={mode==="pass"?"selected":""} onClick={()=>setMode("pass")} aria-pressed={mode==="pass"}><strong>Hour passes</strong><small>4–8 hours · From {formatGBP(passMinRate)}/hour</small></button>
       <button type="button" className={mode==="gift"?"selected giftMode":"giftMode"} onClick={()=>setMode("gift")} aria-pressed={mode==="gift"}><strong>Gift card</strong><small>{now<Date.parse("2026-12-26T00:00:00Z")?"Give studio time this Christmas.":"Give studio time."}</small></button>
     </div>
+    {mode!=="gift" && <a href="/account/book" className="redeemHours">Already have studio hours? <strong>Book with your balance →</strong></a>}
     {mode === "session" ? <BookingFlow promotions={promotions} pricing={pricing} pricingNow={now}/> : mode==="pass" ? <section className="bookingModePass" aria-label="Build your Studio Hour Pass">
       <div className="bookingModePassIntro"><span>STUDIO HOUR PASSES</span><h2>Prepay for 4–8 hours.</h2><p>Split your hours across visits within 30 days. An engineer is included. Four hours cost {formatGBP(passMaxRate)} an hour and eight bring it down to {formatGBP(passMinRate)} (normally {formatGBP(normalRate)}).</p></div>
       <StudioHoursStore key="pass" pass pricingNow={now} hourlyPrice={pricing.studioHourlyPricePence / 100}/>
