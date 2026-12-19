@@ -22,6 +22,7 @@ const ownerGroups=[
   ['/admin/supported-artists','Supported artists','Artist rates and programmes','♫']]},
  {title:'Finance',description:'All money in one place',items:[
   ['/admin/payments','Payments','Transactions and reconciliation','£'],
+  ['/admin/payments/hour-packs','Hour-pack purchases','Paid passes, gifts and prepaid studio hours','◷'],
   ['/admin/invoicing','Invoices','Create, send and track invoices','▤'],
   ['/admin/accounting','Accounting','Revenue, refunds and exports','↗']]},
  {title:'Growth & system',description:'Use when you need them',items:[
@@ -48,3 +49,4 @@ export default async function More(){
   {!owner&&<AdminNav profile={ctx.profile}/>}
  </main>;
 }
+
