@@ -51,7 +51,7 @@ export default async function Home() {
         {!recordingOfferActive() && promo && <p><Link className="recordLink" href={"/booking?service=" + promo.serviceSlug + "&duration=" + promo.durationMinutes}>{promo.badgeText || "Studio offer"} · {promo.durationMinutes/60} hours for {formatGBP(promo.offerPricePence)} →</Link></p>}
       </div>
       <div className="recordPhoto">
-        <Image src="/images/sessions/vocal-recording.jpg" alt="Artist in headphones recording at the microphone in Silkcrayon’s booth"
+        <Image src="/images/sessions/artist-at-the-desk.webp" alt="Artist at the studio desk beside Silkcrayon’s turquoise neon sign"
           fill preload sizes="(max-width: 760px) 100vw, (min-width: 1550px) 715px, 46vw" />
       </div>
     </section>

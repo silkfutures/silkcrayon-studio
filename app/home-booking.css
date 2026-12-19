@@ -18,7 +18,7 @@
 .recordRate strong { color: white; }
 .recordRate span { color: var(--accent); margin-inline: 4px; }
 .recordPhoto { position: relative; overflow: hidden; background: #14121a; }
-.recordPhoto img { object-fit: cover; object-position: 57% 43%; }
+.recordPhoto img { object-fit: cover; object-position: 82% 50%; }
 .recordActions { display: flex; align-items: center; gap: 12px 28px; flex-wrap: wrap; }
 .homePage a.recordButton {
   display: inline-flex; min-height: 54px; align-items: center; justify-content: center; gap: 16px;
@@ -57,6 +57,7 @@
 .recordClose { text-align: center; }
 .recordClose .recordActions { justify-content: center; }
 @media(max-width:1100px) {
+  .recordPhoto img { object-position: 86% 50%; }
   .recordCopy { padding-inline: 26px 20px; }
   .recordActions { gap: 12px 18px; }
   .homePage a.recordButton { padding-inline: 20px; font-size: 15px; }
@@ -72,7 +73,7 @@
 @media(max-width:760px) {
   .homePage .recordIntro { display: flex; flex-direction: column; padding-top: 64px; }
   .recordPhoto { order: -1; width: 100%; height: clamp(156px, 46vw, 285px); }
-  .recordPhoto img { object-position: 56% 44%; }
+  .recordPhoto img { object-position: 50% 48%; }
   .recordCopy { width: 100%; padding: 28px 5.1vw 26px; }
   .recordCopy .eyebrow { display: none; }
   .recordCopy h1 { font-size: clamp(28px,8.85vw,58px); line-height: 1.055; letter-spacing: -.055em; }
