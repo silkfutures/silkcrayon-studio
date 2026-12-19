@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from 'next/link';
 import {STUDIO_TEL_URL,STUDIO_PHONE_LABEL} from '../lib/studioContact';
 
@@ -41,7 +42,7 @@ const COLUMNS=[
 
 export default function SiteFooter(){
  return <footer className="siteFooter"><div className="container footerGrid siteFooterGrid">
-  <div><img src="/logo.png" width="138" height="34" alt="Silkcrayon"/><p>Cardiff Bay · Recording & creative development</p></div>
+  <div><Image loading="lazy" src="/logo.png" width="138" height="34" alt="Silkcrayon"/><p>Cardiff Bay · Recording & creative development</p></div>
   {COLUMNS.map(col=><nav key={col.title} aria-label={col.title}>
    <small className="footerHeading">{col.title}</small>
    {col.links.map(([href,label])=><Link key={href} href={href}>{label}</Link>)}

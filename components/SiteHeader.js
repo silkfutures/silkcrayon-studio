@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState, useRef } from "react";
 
@@ -59,7 +60,7 @@ export default function SiteHeader(){
   const close=()=>setOpen(false);
 
   return <header className={`siteHeader ${pastIntro?'pastIntro ':''}${scrolled?'isScrolled':''} ${open?'menuOpen':''}`}>
-    <Link href="/" className="brand" ref={brandRef} onClick={close}><img src="/logo.png" alt="Silkcrayon" width="138" height="34"/></Link>
+    <Link href="/" className="brand" ref={brandRef} onClick={close}><Image loading="eager" src="/logo.png" alt="Silkcrayon" width="138" height="34"/></Link>
 
     <nav className="desktopNav" aria-label="Main navigation">
       <Link href="/services">Services &amp; prices</Link>

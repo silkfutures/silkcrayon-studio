@@ -1,4 +1,4 @@
-import Image from "next/image";
+import Image, { getImageProps } from "next/image";
 import Link from "next/link";
 import { publicMetadata, SITE_URL } from "../lib/publicMetadata";
 import { getLivePromotions, publicPromotion } from "../lib/promotions";
@@ -30,6 +30,13 @@ const business = {
   sameAs: ["https://instagram.com/silkcrayon", process.env.GOOGLE_BUSINESS_URL].filter(Boolean)
 };
 
+// The two photographs swap places on phones. Match the preload to the active source.
+const phoneMedia = "(max-width: 700px)";
+const deskPhoto = "/images/sessions/artist-at-the-desk.webp";
+const portrait = "/images/sessions/artist-writing.webp";
+const phoneHero = getImageProps({src: portrait, width: 1024, height: 1536, alt: "", sizes: "100vw"}).props;
+const phoneGallery = getImageProps({src: deskPhoto, width: 1536, height: 1024, alt: "", sizes: "95vw"}).props;
+
 export default async function Home() {
   const [promotions, pricing] = await Promise.all([getLivePromotions(), getStudioSettings()]);
   const promo = publicPromotion(promotions.find(p => p.show_on_homepage));
@@ -38,11 +45,13 @@ export default async function Home() {
   const christmas = Date.now() < Date.parse("2026-12-26T00:00:00Z");
   return <main className="marketingSite homePage">
     <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(business).replace(/</g, "\\u003c")}}/>
+    <link rel="preload" as="image" media={phoneMedia} imageSrcSet={phoneHero.srcSet} imageSizes={phoneHero.sizes} fetchPriority="high"/>
+    <link rel="preload" as="image" media="(min-width: 701px)" href={deskPhoto} fetchPriority="high"/>
     <SiteHeader/>
     <section className="hero heroV12 recordIntro" aria-labelledby="record-title">
       <picture className="studioHeroPhoto">
-        <source media="(max-width: 700px)" srcSet="/images/sessions/artist-writing.webp" width="1024" height="1536"/>
-        <img src="/images/sessions/artist-at-the-desk.webp" width="1536" height="1024" fetchPriority="high" loading="eager" alt="Artist at the studio desk beneath the turquoise neon sign in Silkcrayon’s vault"/>
+        <source media={phoneMedia} srcSet={phoneHero.srcSet} sizes={phoneHero.sizes} width="1024" height="1536"/>
+        <img src={deskPhoto} width="1536" height="1024" fetchPriority="high" loading="eager" alt="Artist at the studio desk beneath the turquoise neon sign in Silkcrayon’s vault"/>
       </picture>
       <div className="heroShade"/>
       <div className="container heroContent">
@@ -81,8 +90,8 @@ export default async function Home() {
       <div className="sectionHeading"><div><p className="eyebrow">Inside the session</p><h2>Ideas become music.</h2></div></div>
       <div className="sessionGallery">
         <picture className="sessionPortrait">
-          <source media="(max-width: 700px)" srcSet="/images/sessions/artist-at-the-desk.webp" width="1536" height="1024"/>
-          <img src="/images/sessions/artist-writing.webp" alt="An artist working on a song at the Silkcrayon desk" width="1024" height="1536" loading="lazy" decoding="async"/>
+          <source media={phoneMedia} srcSet={phoneGallery.srcSet} sizes={phoneGallery.sizes} width="1536" height="1024"/>
+          <img src={portrait} alt="An artist working on a song at the Silkcrayon desk" width="1024" height="1536" loading="lazy" decoding="async"/>
         </picture>
         <Image src="/images/sessions/vocal-recording.jpg" alt="Artist in headphones recording at the microphone" width={1800} height={1200} sizes="(max-width:700px) 95vw, (max-width:1250px) 62vw, 770px"/>
         <Image src="/images/sessions/studio-session.jpg" alt="Artists gathered around the studio workstation" width={1800} height={1200} sizes="(max-width:700px) 95vw, (max-width:1250px) 62vw, 770px"/>
