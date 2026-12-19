@@ -109,6 +109,8 @@ export default function BookingFlow({promotions=[],pricing={},pricingNow}) {
   const availabilityRequest = useRef(0);
 
   function chooseService(slug) {
+    // The availability effect only reruns when the date, duration or service changes.
+    if (slug === service) return;
     const next=services[slug];
     if(!next) return;
     setAvailabilityError("");
