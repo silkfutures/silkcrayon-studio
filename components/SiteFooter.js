@@ -4,8 +4,11 @@ import {STUDIO_TEL_URL,STUDIO_PHONE_LABEL} from '../lib/studioContact';
 // One footer for every public page. Grouped by what the visitor is trying to do.
 const COLUMNS=[
  {title:'Studio',links:[
-  ['/services','Services'],
-  ['/recording-studio-cardiff','Recording studio Cardiff'],
+  ['/services','Services & prices'],
+  ['/#work','Our work'],
+  ['/recording-studio-cardiff','Bands & instruments'],
+  ['/voiceover-cardiff','Voiceover & narration'],
+  ['/music-production-cardiff','Music production'],
   ['/vocal-recording-cardiff','Vocal recording'],
   ['/mixing-mastering-cardiff','Mixing & mastering'],
   ['/dry-hire-cardiff','Studio dry hire'],
@@ -38,7 +41,7 @@ const COLUMNS=[
 
 export default function SiteFooter(){
  return <footer className="siteFooter"><div className="container footerGrid siteFooterGrid">
-  <div><img src="/logo.png" alt="Silkcrayon"/><p>Cardiff Bay · Recording & creative development</p></div>
+  <div><img src="/logo.png" width="138" height="34" alt="Silkcrayon"/><p>Cardiff Bay · Recording & creative development</p></div>
   {COLUMNS.map(col=><nav key={col.title} aria-label={col.title}>
    <small className="footerHeading">{col.title}</small>
    {col.links.map(([href,label])=><Link key={href} href={href}>{label}</Link>)}

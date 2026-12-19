@@ -1,0 +1,131 @@
+.form,
+.success {
+  scroll-margin-top: 100px;
+}
+
+.form .intro {
+  max-width: 62ch;
+  margin-bottom: 1.5rem;
+}
+
+.form .intro h1,
+div.success h1 {
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  line-height: 1.08;
+  letter-spacing: -.035em;
+  margin: .5rem 0 .85rem;
+  overflow-wrap: anywhere;
+}
+
+.form .intro > p:last-child,
+.details > p,
+.alternatives {
+  color: #d6cfde;
+  line-height: 1.55;
+}
+
+.form .fields {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  margin-bottom: 1rem;
+}
+
+.form .fields label {
+  min-width: 0;
+  font-size: .9375rem;
+  line-height: 1.45;
+  color: var(--text);
+}
+
+.form .fields label small {
+  color: #c9bfd2;
+  font-size: .875rem;
+}
+
+.form .fields :is(input:not([type=checkbox]), select, textarea) {
+  font-size: 1rem;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.form .fields textarea {
+  resize: vertical;
+}
+
+.form .fields label:has(input[type=checkbox]) {
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.form :is(input, select, textarea, summary, a, button):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.details {
+  position: relative;
+  margin: 0 0 1.5rem;
+  border-block: 1px solid #51435b;
+}
+
+.details summary {
+  padding: 1rem 0;
+  color: var(--accent);
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.details summary span {
+  font-weight: 400;
+  color: #d6cfde;
+}
+
+.details > p {
+  margin: 0 0 1rem;
+}
+
+.budget {
+  margin-top: .5rem;
+  padding-top: 1rem;
+  border-top: 1px solid #51435b;
+}
+
+.form .budget h2 {
+  margin: 0 0 .25rem;
+  font-size: 1.125rem;
+  color: var(--accent);
+  letter-spacing: normal;
+}
+
+.budget p {
+  margin: 0;
+  font-size: .9375rem;
+  color: #d6cfde;
+}
+
+.alternatives {
+  font-size: .9375rem;
+  margin: 1.5rem 0 0;
+}
+
+.alternatives a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: .15em;
+}
+
+@media (max-width: 700px) {
+  form.form {
+    padding: 1.25rem;
+  }
+  .form .fields {
+    grid-template-columns: minmax(0, 1fr);
+    gap: .875rem;
+  }
+  .form > button {
+    width: 100%;
+  }
+  .form .intro h1 {
+    font-size: 2rem;
+  }
+}

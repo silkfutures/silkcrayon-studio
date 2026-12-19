@@ -1,13 +1,14 @@
+import { publicMetadata } from "../../lib/publicMetadata";
 import Link from "next/link";
 import SiteHeader from "../../components/SiteHeader";
 import Reveal from "../../components/Reveal";
 import {getStudioSettings} from "../../lib/studioSettings";
 
-export const metadata={
-  title:"Studio Time for Young Creators | Silkcrayon Cardiff",
-  description:"Professional recording studio time for young creators in Cardiff, shaped by five years of youth-development work through Silkfutures.",
-  alternates:{canonical:"https://silkcrayon.com/young-creators"}
-};
+export const metadata = publicMetadata(
+  "/young-creators",
+  "Studio Time for Young Creators in Cardiff",
+  "Help a young singer, rapper or producer try their first studio session. See what to expect and how a responsible adult can join them."
+);
 
 const values=[
   ["01","A voice of their own","Writing and recording turns thoughts, imagination and lived experience into something they can hear, shape and own."],
@@ -33,7 +34,7 @@ export default async function YoungCreators(){const pricing=await getStudioSetti
     <Reveal><div className="ycHeroCopy">
      <p className="eyebrow">Young creators · Parents & carers</p>
      <h1>Give them more than <span>studio time.</span></h1>
-     <p className="ycHeroLead">Give them somewhere to turn an idea into something real — to write, record, learn, listen back and discover what they are capable of.</p>
+     <p className="ycHeroLead">Is someone in your family curious about making music? Tell us what they love and we’ll help you plan a first visit. Under-16s need a responsible adult with them.</p>
      <div className="actions"><Link className="button primary large" href="/gift-studio-time">Gift studio time <span>↗</span></Link><Link className="textLink" href="/enquire?call=1">Talk to us first →</Link></div>
     </div></Reveal>
     <Reveal delay={100}><div className="ycHeroVisual"><img src="/images/booth.webp" alt="Professional vocal recording booth at Silkcrayon Studios Cardiff"/><div className="ycHeroStamp"><b>Professional space.</b><span>Real creative ownership.</span></div></div></Reveal>

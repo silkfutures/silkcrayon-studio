@@ -1,5 +1,10 @@
+import { publicMetadata } from "../../lib/publicMetadata";
 import LegalPage,{Section} from "../../components/LegalPage";
-export const metadata={title:"Studio FAQ",description:"Frequently asked questions about recording at Silkcrayon Studios in Cardiff Bay."};
+export const metadata = publicMetadata(
+  "/faq",
+  "Your First Recording Session",
+  "Find out what to bring, how much time to book, who can join you and how rescheduling works at our Cardiff Bay recording studio."
+);
 const qs=[
 ["Where is the studio?","Silkcrayon Studio is at 113–116 Portland House, Bute Street, Cardiff CF10 5EQ, in Cardiff Bay. Your reminder email includes arrival information."],
 ["What should I bring?","Bring your lyrics, references and any instrumental files you need. Having WAV files or download links ready before the session helps you spend more of your time creating."],

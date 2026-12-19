@@ -1,46 +1,46 @@
+import { publicMetadata } from "../../lib/publicMetadata";
 import Link from "next/link";
 import SiteFooter from "../../components/SiteFooter";
 import SiteHeader from "../../components/SiteHeader";
 import { getStudioSettings } from "../../lib/studioSettings";
-import { recordingRateLabel, dryHireRate, voiceoverRate } from "../../lib/publicRates";
-import { studioPassHourlyPence } from "../../lib/studioPassPricing";
-import { formatGBP } from "../../lib/services";
+import {studioDirectory} from "../../lib/studioDirectory";
+import Image from "next/image";
 import styles from "./services.module.css";
 
 export const dynamic = "force-dynamic";
-export const metadata = {
-  title: "Studio Services & Prices | Silkcrayon Studios",
-  description: "Recording, studio hire, mixing and music production in Cardiff Bay. See rates and book your session.",
-  alternates: { canonical: "https://silkcrayon.com/services" }
-};
+export const metadata = publicMetadata(
+  "/services",
+  "Cardiff Studio Services & Prices",
+  "Compare recording, dry hire and voiceover rates. See what’s included, choose a studio pass or request a quote for production and mixing."
+);
 
 export default async function Services() {
   const pricing = await getStudioSettings();
-  const sessions = [
-    ["Studio recording", "For solo artists, bands and instrumentalists. Engineer included; mixing and mastering within your session. Contact us first to discuss full-band and live instrument setups.", recordingRateLabel(pricing.studioHourlyPricePence), "/booking?service=vocal-recording", "Book recording"],
-    ["Studio dry hire", "Run your own session or bring your engineer.", `${dryHireRate}/hour · 2-hour minimum`, "/dry-hire-cardiff", "View dry hire"],
-    ["Voiceover & narration", "Record speech or audiobook narration with an engineer. WAV files included. Editing is quoted separately.", `${voiceoverRate}/hour`, "/booking?service=voiceover", "Book voiceover"],
-    ["Studio hour pass", "Buy 4–8 prepaid recording hours to use within 30 days. The more hours you buy, the lower the hourly rate. Engineer included.", `${formatGBP(studioPassHourlyPence(4))}–${formatGBP(studioPassHourlyPence(8))}/hour`, "/booking?mode=pass", "Choose a pass"],
-    ["Studio gift cards", "Give someone recording time. They choose their session date later.", `From ${formatGBP(pricing.studioHourlyPricePence)}`, "/booking?mode=gift", "Buy a gift card"]
-  ];
-  const projects = [
-    ["Mixing & mastering", "Send your track and a reference so we can quote for the work it needs.", "Quote per track", "/mix-request", "Send your track"],
-    ["Music production", "Build a track from scratch or develop an existing demo with a producer.", "Project quote", "/enquire?type=production", "Discuss your project"]
-  ];
+  const { sessions, projects, studioTime } = studioDirectory(pricing);
   return <main className="marketingSite"><SiteHeader/>
     <div className={`container ${styles.directory}`}>
-      <header><p className="eyebrow">Silkcrayon Studios · Cardiff Bay</p><h1>Services &amp; prices</h1>
-        <img className={styles.vault} src="/images/vault.webp" alt="Inside Silkcrayon’s vault studio in Cardiff Bay" />
+      <header className={styles.intro}>
+        <div>
+          <p className="eyebrow">Silkcrayon Studios · Cardiff Bay</p>
+          <h1>Services &amp; prices</h1>
+          <p>Choose a session if you know how much time you need. Already recorded something? Send us a rough mix. If you’re starting with a demo, tell us what you’d like to make.</p>
+        </div>
+        <Image className={styles.vault} width={2048} height={1365} preload sizes="(max-width: 700px) 100vw, 390px" src="/images/vault.webp" alt="Inside Silkcrayon’s vault studio in Cardiff Bay"/>
       </header>
-      {[["Studio sessions", sessions], ["Project work", projects]].map(([heading, rows]) =>
-        <section key={heading}><h2>{heading}</h2>
-          {rows.map(([title, description, rate, href, action]) =>
-            <article className={styles.row} key={title}>
-              <div><h3>{title}</h3><p>{description}</p></div>
-              <div className={styles.action}><strong>{rate}</strong><Link href={href}>{action}</Link></div>
+      <nav aria-label="Service categories" className={styles.jump}>
+        <a href="#sessions">Studio sessions</a><a href="#projects">Project work</a><a href="#studio-time">Passes &amp; gifts</a>
+      </nav>
+      {[["sessions", "Studio sessions", sessions], ["projects", "Project work", projects], ["studio-time", "Passes & gifts", studioTime]].map(([id,heading,rows]) =>
+        <section key={id} id={id}><h2>{heading}</h2>
+          {rows.map(item =>
+            <article className={styles.row} key={item.title}>
+              <div><h3>{item.title}</h3><p>{item.description}</p>
+                {item.detail && <Link className={styles.more} href={item.detail}>{item.more} →</Link>}
+              </div>
+              <div className={styles.action}><strong>{item.rate}</strong><Link href={item.href}>{item.action} →</Link></div>
             </article>)}
         </section>)}
-      <p className={styles.help}>Planning an EP, an album or a funded project? <Link href="/plan-a-project">Tell us what you have in mind</Link>.</p>
-      <p>Need help choosing? <Link href="/enquire?call=1">Request a call</Link></p>
+      <p className={styles.help}>Making an EP, album or funded project? <Link href="/plan-a-project">Plan a project</Link>.</p>
+      <p>Need help choosing? <Link href="/enquire?call=1">Request a call</Link>.</p>
     </div><SiteFooter/></main>;
 }

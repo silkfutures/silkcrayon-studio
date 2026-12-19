@@ -47,11 +47,12 @@ export default function SiteHeader(){
   const close=()=>setOpen(false);
 
   return <header className={`siteHeader ${scrolled?'isScrolled':''} ${open?'menuOpen':''}`}>
-    <Link href="/" className="brand" ref={brandRef} onClick={close}><img src="/logo.png" alt="Silkcrayon"/></Link>
+    <Link href="/" className="brand" ref={brandRef} onClick={close}><img src="/logo.png" alt="Silkcrayon" width="138" height="34"/></Link>
 
-    <nav className="desktopNav">
-      <Link href="/services">Services</Link>
-      <a href="/#space">The Studio</a>
+    <nav className="desktopNav" aria-label="Main navigation">
+      <Link href="/services">Services &amp; prices</Link>
+      <a href="/#work">Our work</a>
+      <a href="/#space">The studio</a>
       <Link href="/plan-a-project">Plan a project</Link>
       <Link href="/community">Community</Link>
       <Link href="/contact">Contact</Link>
@@ -64,8 +65,9 @@ export default function SiteHeader(){
     </button>
 
     {open&&<div id="site-navigation" ref={menuRef} className="mobileMenu" role="dialog" aria-modal="true" aria-label="Site navigation">
-      <Link href="/services" onClick={close}>Services</Link>
-      <a href="/#space" onClick={close}>The Studio</a>
+      <Link href="/services" onClick={close}>Services &amp; prices</Link>
+      <a href="/#work" onClick={close}>Our work</a>
+      <a href="/#space" onClick={close}>The studio</a>
       <Link href="/plan-a-project" onClick={close}>Plan a project</Link>
       <Link href="/community" onClick={close}>Community</Link>
       <Link href="/contact" onClick={close}>Contact</Link>

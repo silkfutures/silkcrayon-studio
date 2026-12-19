@@ -1,0 +1,55 @@
+/* Keep public navigation legible over the photography, including before scroll. */
+.marketingSite .siteHeader,
+.marketingSite .siteHeader.isScrolled { background: #070609; border-bottom: 1px solid #28252d; backdrop-filter: none; }
+.marketingSite .siteHeader .brand img, .siteFooter img { height: auto; }
+.marketingSite .desktopNav a.navQuiet:not(.navCta) { color: #d0cad8; }
+.marketingSite .desktopNav .navCta { color: #d5adff; border-color: #8969aa; background: #0d0913; border-radius: 32px; }
+.marketingSite .desktopNav .navCta:hover { color: #08060a; background: var(--accent); }
+.marketingSite .siteFooter .footerGrid p { color: #b7b1bd; font-size: 14px; }
+.marketingSite :is(a,button,summary,input,textarea,select):focus-visible,
+.googleConsent :is(a,button):focus-visible { outline: 2px solid #dabaff; outline-offset: 4px; }
+.marketingSite .reveal { opacity: 1; transform: none; }
+.marketingSite .mobileMenu { padding-top: 80px; }
+.marketingSite .mobileMenu > a:not(.button):not(.mobileMenuQuiet) { font-size: clamp(21px, 4.5svh, 31px); padding-block: clamp(7px, 1.4svh, 13px); }
+@media (min-width:981px) and (max-width:1120px) {
+  .marketingSite .siteHeader .desktopNav { gap: 2px; }
+  .marketingSite .siteHeader .desktopNav a:not(.navCta) { padding-inline: 9px; }
+}
+@media (max-width:980px) {
+  .marketingSite .siteHeader, .marketingSite .siteHeader.isScrolled { height: 64px; }
+}
+@media (max-width:370px) {
+  body:has(.mobileBookBar) .marketingSite a.mobileBookBar { font-size: 13px; padding: 0 5px; }
+}
+@media (min-width:761px) {
+  .marketingSite .siteFooter { padding-bottom: 95px; }
+}
+body:has(.homePage .siteHeader:not(.isScrolled)) .homePage .mobileBookBar { display:none; }
+body:has(.homePage .siteHeader:not(.isScrolled)) .studioContact { display: none; }
+body:has(.googleConsent) .studioContact,
+body:has(.googleConsent) .marketingSite .mobileBookBar,
+.navLocked .googleConsent { display: none; }
+body:has(.googleConsent:not(.inlineConsent)) { padding-bottom: 155px; }
+body:has(.googleConsent:not(.inlineConsent)) :is(input,textarea,select,button) { scroll-margin-bottom: 180px; }
+aside.googleConsent {
+  display: flex; gap: 16px 22px; align-items: center; justify-content: space-between;
+  border-radius: 12px; max-width: 838px; padding: 16px 20px;
+  max-height: 42svh; overflow: auto; font-size: 14px;
+}
+.homePage aside.inlineConsent {
+  position: static; max-width: var(--max); width: calc(100% - 48px); margin: 20px auto;
+  border-radius: 0; border: 0; box-shadow: none; background: var(--bg); padding: 0; max-height: none;
+}
+aside.googleConsent div { display: flex; flex-wrap: nowrap; gap: 9px; margin: 0; flex-shrink: 0; }
+body aside.googleConsent div button.button {
+  background: #1b1522; color: #f6f3fa; border: 1px solid #947ea5; font-size: 14px; font-weight: 600;
+  min-height: 44px; width: auto; border-radius: 28px; padding: 10px 17px;
+}
+body aside.googleConsent div button.button:hover { background: #3d2e50; }
+@media(max-width: 760px) {
+  aside.googleConsent { display: block; padding: 13px 14px; }
+  aside.googleConsent div { margin-top: 10px; display: grid; grid-template-columns: 1fr 1.35fr; }
+  body aside.googleConsent div button.button { padding-inline: 7px; font-size: 13px; }
+  .homePage aside.inlineConsent { width: 90%; border-top: 1px solid #352d40; padding-top: 16px; margin: 0 auto 16px; }
+  body:has(.googleConsent:not(.inlineConsent)) { padding-bottom: 200px; }
+}

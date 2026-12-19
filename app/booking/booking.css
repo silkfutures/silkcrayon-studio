@@ -79,7 +79,7 @@ body:has(.bookingPage) .studioContact{position:relative;inset:auto;margin:0 14px
 .bookingPage .option.active .serviceChoiceHeading strong{color:var(--accent)}
 .bookingPage .serviceChoiceOffer{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;margin-top:5px;font-size:12px;color:var(--accent)}
 .bookingPage .option .serviceChoiceOffer small{margin:0;color:var(--muted);font-size:12px}
-.bookingPage .option .serviceDescription{font-size:12px;line-height:1.5;margin-top:6px;max-width:60ch}
+.bookingPage .option .serviceDescription{font-size:14px;line-height:1.5;margin-top:6px;max-width:70ch}
 @media(max-width:640px){
  .bookingPage .bookingHero{margin:20px auto}
  .bookingPage .bookingHero h1{font-size:28px;letter-spacing:-.035em}
@@ -88,7 +88,7 @@ body:has(.bookingPage) .studioContact{position:relative;inset:auto;margin:0 14px
  .bookingPage .bookingHeader>a:last-child{font-size:12px}
  .bookingPage .bookingSection{padding:22px 0!important}
  .bookingPage .bookingSection:first-child{padding-top:0!important}
- .bookingPage .bookingModeSwitch{margin-bottom:24px}
+ .bookingPage .bookingModeSwitch{margin-bottom:18px}
 }
 
 .bookingModeSwitch button{padding:12px 10px;text-align:left}
@@ -103,9 +103,57 @@ body:has(.bookingPage) .studioContact{position:relative;inset:auto;margin:0 14px
 .bookingPage .bookingModePass .hoursStore{min-width:0}
 @media(max-width:640px){
  .bookingModeSwitch{gap:3px}
- .bookingModeSwitch button{padding:10px 8px}
+ .bookingModeSwitch button{min-height:48px;padding:10px 4px;text-align:center}
  .bookingModeSwitch button strong{font-size:13px}
- .bookingModeSwitch button small{font-size:11px}
+ .bookingModeSwitch button small{display:none}
  .bookingModePass{padding:14px}
  .bookingModePass .hoursStore{padding:14px;border-radius:12px}
+}
+
+/* Keep feedback near the choice that triggered it. */
+.bookingPage .diaryStatus,
+.bookingPage .bookingAsk {font-size:14px;line-height:1.6;color:#cfc6d9}
+.bookingPage .diaryStatus {margin:0 0 14px}
+.bookingPage .diaryStatus:empty {display:none}
+.bookingPage .bookingAsk a {color:#dec0ff}
+.bookingPage .dateScrollHint {display:none}
+.bookingPage .moreDates summary {padding-block:12px;margin-bottom:0}
+.bookingPage .field :is(input,select,textarea) {width:100%;min-width:0;max-width:100%;font-size:16px}
+.bookingPage .field :is(input,select,textarea):not(:focus),
+.bookingPage :is(.dateCard,.slot,.option,.pill)[aria-pressed="false"] {border-color:#75687f}
+.bookingPage .bookingModeSwitch button.selected,
+.bookingPage .bookingPanel button[aria-pressed="true"] {box-shadow:inset 0 0 0 2px var(--accent);background:#24172f}
+.bookingPage .bookingPanel button[aria-pressed="true"] {border-color:transparent}
+.bookingPage :is(.slot,.pill,.activePill) {border-radius:8px;min-height:46px}
+.bookingPage .option .serviceChoiceHeading {flex-wrap:wrap;row-gap:2px}
+.bookingPage .option .serviceChoiceHeading strong {white-space:normal}
+.bookingPage :is(button,summary,input,textarea,select,a):focus-visible {outline:2px solid #fff;outline-offset:2px}
+.bookingPage .bookingModeSwitch button:focus-visible {outline-color:#fff}
+.bookingPage .bookingModeSwitch strong {overflow-wrap:anywhere}
+
+/* Replace the sideways-only time and duration lists on smaller screens. */
+@media(max-width:850px){
+  .bookingPage .durationRow, .bookingPage .slotGrid {
+    display:grid!important;
+    padding:4px!important;
+    gap:8px!important;
+    overflow:visible!important;
+    scroll-snap-type:none;
+  }
+  .bookingPage .durationRow {grid-template-columns:repeat(auto-fit,minmax(min(125px,100%),1fr))}
+  .bookingPage .slotGrid {grid-template-columns:repeat(auto-fit,minmax(min(76px,100%),1fr))}
+  .bookingPage .durationRow > button[aria-pressed], .bookingPage .slotGrid > .slot {
+    min-width:0!important;
+    white-space:normal;
+    padding:10px 4px!important;
+    font-size:14px;
+  }
+  .bookingPage .dateScrollHint {display:inline}
+  .bookingPage .dateGrid {padding:4px 4px 10px!important;scroll-padding-inline:4px}
+  .bookingPage .dateGrid > .dateCard {flex-basis:72px!important;min-width:72px!important;border-radius:8px}
+  .bookingPage .dateGrid > .dateCard:focus-visible {outline-offset:-3px}
+  .bookingPage .checkoutBar {position:static}
+}
+@media (prefers-reduced-motion:reduce){
+  .bookingPage .checkoutBar.ready {animation:none}
 }

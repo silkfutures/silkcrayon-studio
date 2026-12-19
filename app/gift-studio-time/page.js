@@ -1,3 +1,5 @@
+import { publicMetadata } from "../../lib/publicMetadata";
+import { SERVICES, formatGBP } from "../../lib/services";
 import SiteHeader from "../../components/SiteHeader";
 import StudioHoursStore from "../../components/StudioHoursStore";
 import Link from "next/link";
@@ -5,7 +7,11 @@ import {getStudioSettings} from "../../lib/studioSettings";
 import {getStripe} from "../../lib/stripe";
 import {paidStudioStoreCheckout} from "../../lib/studioGift";
 export const dynamic="force-dynamic";
-export const metadata={title:"Studio Gift Cards | Silkcrayon Studios Cardiff",description:"Gift recording studio time at Silkcrayon Studios in Cardiff. Choose the number of hours and let the artist book their date later.",alternates:{canonical:"https://silkcrayon.com/gift-studio-time"}};
+export const metadata = publicMetadata(
+  "/gift-studio-time",
+  "Studio Gift Vouchers in Cardiff",
+  `Give studio time in Cardiff Bay from ${formatGBP(SERVICES["vocal-recording"].hourlyPence)}. We’ll email the card to you or the recipient. They choose when to record.`
+);
 export default async function Page({searchParams}){
  const p=await searchParams;
  const pricing=await getStudioSettings();

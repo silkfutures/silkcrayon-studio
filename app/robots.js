@@ -1,1 +1,13 @@
-export default function robots(){const base='https://silkcrayon.com';return {rules:[{userAgent:'*',allow:'/',disallow:['/admin/','/account/','/api/','/booking/success']}],sitemap:`${base}/sitemap.xml`,host:base}}
+import { SITE_URL } from "../lib/publicMetadata";
+
+export default function robots() {
+  return {
+    rules: [{
+      userAgent: "*",
+      allow: "/",
+      disallow: ["/admin/", "/account/", "/api/", "/booking/success"]
+    }],
+    sitemap: `${SITE_URL}/sitemap.xml`,
+    host: SITE_URL
+  };
+}

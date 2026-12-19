@@ -1,22 +1,61 @@
-import {recordingRateLabel} from "../../lib/publicRates";
-export const dynamic="force-dynamic";
 import SeoServicePage from "../../components/SeoServicePage";
-import {getStudioSettings} from "../../lib/studioSettings";
-export const metadata={title:"Recording Studio Cardiff | Silkcrayon Studios",description:"Professional recording studio in Cardiff Bay for solo artists, bands, instrumentalists, music production, mixing and artist development. Engineer included. Book Silkcrayon Studios online.",alternates:{canonical:"https://silkcrayon.com/recording-studio-cardiff"},openGraph:{title:"Recording Studio Cardiff | Silkcrayon Studios",description:"Artist-focused recording studio in Cardiff Bay for professional recording, production and release-ready creative development.",url:"https://silkcrayon.com/recording-studio-cardiff",type:"website"}};
-export default async function Page(){const pricing=await getStudioSettings();const rate=recordingRateLabel(pricing.studioHourlyPricePence);return <SeoServicePage
- serviceName="Recording studio sessions" serviceDescription="Professional recording studio sessions in Cardiff Bay with engineer included, a Neumann U87 vocal chain and support from recording through mixing and production." canonicalPath="/recording-studio-cardiff"
- eyebrow="Recording studio · Cardiff Bay"
- title="A Cardiff studio"
- accent="built for artists."
- intro="Professional recording without the conveyor-belt feeling. Silkcrayon welcomes solo artists, bands and instrumentalists, combining hands-on engineering with creative guidance so every session moves the record forward."
- proof={["Neumann U87","Engineer included","Cardiff Bay",rate]}
- points={[{title:"Artist-first sessions",copy:"You are not simply hiring a room. Your engineer helps shape takes, layers, decisions and momentum around what the record actually needs."},{title:"Professional vocal chain",copy:"Record through a Neumann U87 in a dedicated booth with Adam monitoring and an engineer focused on capturing the performance properly."},{title:"A place to keep growing",copy:"Recording can lead naturally into production, mixing, artist development and future sessions without starting again with a different team every time."}]}
- storyTitle="Come in with the idea. Leave further forward."
- story={["Some artists arrive with a finished beat and one vocal to capture. Others arrive with a voice note, half-written hook or a record that is not quite working yet. Bands and instrumentalists are welcome too — contact us to discuss the setup and requirements before booking.","We keep the process practical: get the strongest performance, make useful creative decisions while the energy is there, and keep the project organised so the next session starts where the last one ended."]}
- storyImage="/images/workstation.webp" storyImageAlt="Silkcrayon recording studio workstation in Cardiff Bay"
- process={[{title:"Choose your session",copy:"Book studio recording online, or enquire if the project needs production, mixing or something more bespoke."},{title:"Tell us the goal",copy:"Give us the context before you arrive so your engineer knows what you are trying to make."},{title:"Make the work",copy:"Record, comp, layer, refine and make decisions in a focused creative environment."},{title:"Keep building",copy:"Your session history and files stay connected to the studio so future work can continue with context."}]}
- faqs={[{q:"How much is recording studio time in Cardiff?",a:`Studio recording is ${rate}, including an engineer. Your booking page shows the live price before you confirm.`},{q:"Is an engineer included?",a:"Yes. Standard Silkcrayon recording sessions include an engineer. If you are an experienced engineer or producer and only need the room, Dry Hire is available separately."},{q:"Where is Silkcrayon Studios?",a:"Silkcrayon is in Portland House in Cardiff Bay, close to central Cardiff. The Getting Here page includes the studio entrance, parking guidance and arrival instructions."},{q:"What should I bring to a recording session?",a:"Bring the beat, stems or project files you want to work from, plus any references or notes that explain the direction. If you are unsure what files are needed, contact us before the session."},{q:"Can I record vocals and then have the song mixed and mastered?",a:"Yes. Recording, production and mixing and mastering can stay connected within the same Silkcrayon project so the intent from the recording session carries through to the finished record."}]}
- ctaHref="/booking" cta="Book studio time" image="/images/wide.webp" imageAlt="Silkcrayon professional recording studio in Cardiff Bay"
- 
- related={[{kicker:"Vocal sessions",title:"Premium vocal recording",copy:"See the recording setup →",href:"/vocal-recording-cardiff"},{kicker:"Creative development",title:"Music production Cardiff",copy:"Build the whole record →",href:"/music-production-cardiff"},{kicker:"Finish the record",title:"Mixing & mastering Cardiff",copy:"Take the song to release-ready →",href:"/mixing-mastering-cardiff"}]}
- />}
+import { publicMetadata } from "../../lib/publicMetadata";
+import { recordingRateLabel } from "../../lib/publicRates";
+import { getStudioSettings } from "../../lib/studioSettings";
+
+export const dynamic = "force-dynamic";
+export const metadata = publicMetadata(
+  "/recording-studio-cardiff",
+  "Band & Instrument Recording in Cardiff",
+  "Bringing guitars, keys or a full band? Tell us your line-up and how you want to record. We’ll check the room setup before you book."
+);
+
+export default async function BandRecording() {
+  const pricing = await getStudioSettings();
+  const rate = recordingRateLabel(pricing.studioHourlyPricePence);
+
+  return (
+    <SeoServicePage
+      serviceName="Band and instrument recording"
+      serviceDescription={metadata.description}
+      canonicalPath="/recording-studio-cardiff"
+      eyebrow="Band & instrument recording · Cardiff Bay"
+      title="Who’s playing"
+      accent="what?"
+      intro="You might want to play together, or build the song one part at a time. Tell us who’s coming and what you’re bringing. We’ll check what fits in the vault before you book."
+      proof={[rate, "Engineer included", "Cardiff Bay"]}
+      ctaHref="/enquire"
+      cta="Check my setup"
+      image="/images/wide.webp"
+      imageAlt="The recording room at Silkcrayon Studios in Cardiff Bay"
+      guide={{
+        title: "Three things to tell us.",
+        intro: "A few lines will do. Add a link to a rehearsal recording if it helps us hear what you’re aiming for.",
+        closingTitle: "Let’s plan your session.",
+        closingCopy: "Send us the line-up and a rough idea of what you want to record. We’ll check the setup and help you decide how much time to book."
+      }}
+      points={[
+        { title: "Who’s in the room?", copy: "List the players and what each person sings or plays. If you play more than one part, say which ones you’ll record separately." },
+        { title: "What’s coming with you?", copy: "Tell us about guitars, keys, amps, drums and any backing tracks. Flag anything you need us to supply so we can check it first." },
+        { title: "How do you want to play?", copy: "Tell us which parts need to happen together and which can wait. Include the number of songs and whether you want a demo or a finished mix." }
+      ]}
+      storyTitle="What a trio might send."
+      story={[
+        "“There are three of us. I sing and play acoustic guitar. The others play keys and bass. We’ve got one song and want to keep the slight pause before the last chorus. Can we play that part together?”",
+        "That pause gives us a starting point. We could record a guide take to capture the timing, then layer the bass and keys around it. If playing live together matters more, we’ll check the space and inputs with you first."
+      ]}
+      storyImage="/images/workstation.webp"
+      storyImageAlt="The studio desk and monitors for listening back to takes"
+      faqs={[
+        { q: "Can we record the whole band live?", a: "It depends on the line-up and the equipment. Tell us what needs to play at the same time, especially if you’re bringing a drum kit or amps. Wait for us to confirm the setup before booking." },
+        { q: "Can I come on my own to add an instrument?", a: "Yes. Tell us which instrument you’re bringing and what you’re recording over. A rough mix and the tempo, if you know it, will help us plan the session." },
+        { q: "How much does a session cost?", a: `Studio recording is ${rate} with an engineer. Allow time for setup and listening back. We can mix and master during your booked time and quote for any work afterwards.` }
+      ]}
+      related={[
+        { kicker: "Vocals", title: "Record a vocal", copy: "See the booth and microphone →", href: "/vocal-recording-cardiff" },
+        { kicker: "Production", title: "Develop an arrangement", copy: "Bring us your demo →", href: "/music-production-cardiff" },
+        { kicker: "Larger projects", title: "Plan an EP or album", copy: "Talk through dates and budget →", href: "/plan-a-project" }
+      ]}
+    />
+  );
+}

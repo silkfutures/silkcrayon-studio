@@ -1,9 +1,14 @@
+import { publicMetadata } from "../../lib/publicMetadata";
 import Link from 'next/link';
 import SiteFooter from '../../components/SiteFooter';
 import SiteHeader from '../../components/SiteHeader';
 import Reveal from '../../components/Reveal';
 import {STUDIO_TEL_URL,STUDIO_PHONE_LABEL,STUDIO_SMS_URL} from '../../lib/studioContact';
-export const metadata={title:'Contact Silkcrayon Studios Cardiff',description:'Contact Silkcrayon Studios in Cardiff Bay for recording, music production, mixing and studio enquiries.',alternates:{canonical:'https://silkcrayon.com/contact'}};
+export const metadata = publicMetadata(
+  "/contact",
+  "Contact Our Cardiff Bay Studio",
+  "Call, text or email the studio team about your session. Find the entrance at Portland House or request a callback."
+);
 export default function Contact(){const address=process.env.STUDIO_ADDRESS||'Silkcrayon Studios · Cardiff Bay';return <main className="marketingSite contactPage"><SiteHeader/>
  <section className="contactHero contactHeroV2"><div className="container contactHeroGrid"><Reveal><div><p className="eyebrow">Contact · Cardiff Bay</p><h1>Tell us what<br/><span>you’re making.</span></h1><p className="lede">Ready to book? Choose a session online. Need production, mixing or something less straightforward? Send us the project and we’ll point you in the right direction.</p><div className="actions"><Link className="button primary" href="/booking">Book a session <span>↗</span></Link><Link className="textLink" href="/enquire">Make an enquiry →</Link></div></div></Reveal><Reveal delay={100}><div className="contactStudioImage"><img src="/images/doorway.webp" alt="Entrance to Silkcrayon Studios in Cardiff Bay"/><div><b>Silkcrayon Studios</b><span>{address}</span></div></div></Reveal></div></section>
  <section className="section contactRoutes"><div className="container"><Reveal><p className="eyebrow">Choose the quickest route</p></Reveal><div className="contactRouteGrid"><Reveal><Link href="/booking"><span>01</span><h2>Book studio time.</h2><p>See live availability and book studio recording directly online.</p><b>Book now →</b></Link></Reveal><Reveal delay={70}><Link href="/enquire"><span>02</span><h2>Discuss a project.</h2><p>Production, mixing or something bespoke — tell us what you need.</p><b>Make an enquiry →</b></Link></Reveal><Reveal delay={140}><a href="mailto:info@silkcrayon.com"><span>03</span><h2>Email the studio.</h2><p>For files, partnerships and anything that needs a proper conversation.</p><b>info@silkcrayon.com ↗</b></a></Reveal></div></div></section>

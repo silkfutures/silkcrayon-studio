@@ -1,10 +1,15 @@
-const BASE='https://silkcrayon.com';
-export default function sitemap(){
- const routes=["/engineers/nathan-misra", "/engineers/billy-tucker", "/engineers/benny-flowz", "/", "/services", "/cardiff-bay", "/booking", "/enquire", "/mix-request", "/contact", "/faq", "/terms", "/privacy", "/cancellation-policy", "/no-harmful-music-policy", "/recording-studio-cardiff", "/vocal-recording-cardiff", "/music-production-cardiff", "/mixing-mastering-cardiff", "/dry-hire-cardiff", "/buy-hours", "/gift-studio-time", "/young-creators","/getting-here"];
- return routes.map((route)=>({
-  url:`${BASE}${route}`,
-  lastModified:new Date(),
-  changeFrequency:route==='/'?'daily':'weekly',
-  priority:route==='/'?1:(route==='/booking'?0.95:0.8)
- }));
+import { SITE_URL } from "../lib/publicMetadata";
+
+const routes = [
+  "/", "/services", "/booking", "/enquire", "/plan-a-project", "/mix-request",
+  "/recording-studio-cardiff", "/vocal-recording-cardiff", "/voiceover-cardiff",
+  "/music-production-cardiff", "/mixing-mastering-cardiff", "/dry-hire-cardiff",
+  "/buy-hours", "/gift-studio-time", "/young-creators", "/community",
+  "/engineers/nathan-misra", "/engineers/billy-tucker", "/engineers/benny-flowz",
+  "/cardiff-bay", "/getting-here", "/contact", "/faq", "/terms", "/privacy",
+  "/cancellation-policy", "/no-harmful-music-policy"
+];
+
+export default function sitemap() {
+  return routes.map(path => ({ url: new URL(path, SITE_URL).href }));
 }

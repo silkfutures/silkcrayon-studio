@@ -1,16 +1,17 @@
+import { publicMetadata, SITE_URL } from "../../lib/publicMetadata";
 import {dryHireRate} from "../../lib/publicRates";
 import {SERVICES, formatGBP, priceFor} from "../../lib/services";
 import Link from 'next/link';
 import SiteHeader from '../../components/SiteHeader';
 
-export const metadata={
- title:`Recording Studio Dry Hire Cardiff — ${dryHireRate}/hr | Silkcrayon Studios`,
- description:`Dry hire a professional recording studio in Cardiff Bay from ${dryHireRate}/hour. Bring your own engineer or run your own session. 2-hour minimum.`,
- alternates:{canonical:'https://silkcrayon.com/dry-hire-cardiff'},openGraph:{title:'Recording Studio Dry Hire Cardiff | Silkcrayon Studios',description:`Dry hire Silkcrayon Studios in Cardiff Bay. Bring your own engineer or run your own session from ${dryHireRate}/hour with a 2-hour minimum.`,url:'https://silkcrayon.com/dry-hire-cardiff',type:'website'}
-};
+export const metadata = publicMetadata(
+  "/dry-hire-cardiff",
+  "Recording Studio Dry Hire in Cardiff",
+  `Bring your own engineer or run the room yourself. Hire the booth and monitoring in Cardiff Bay for ${dryHireRate} an hour with a two-hour minimum.`
+);
 
 export default function DryHireCardiff(){
- const schema={"@context":"https://schema.org","@type":"Service",name:"Recording studio dry hire",description:"Professional recording studio dry hire in Cardiff Bay for engineers, producers and experienced artists.",url:"https://silkcrayon.com/dry-hire-cardiff",areaServed:{"@type":"City",name:"Cardiff"},provider:{"@type":"LocalBusiness","@id":"https://silkcrayon.com/#studio",name:"Silkcrayon Studios",url:"https://silkcrayon.com"}};
+ const schema={"@context":"https://schema.org","@type":"Service",name:"Recording studio dry hire",description:"Professional recording studio dry hire in Cardiff Bay for engineers, producers and experienced artists.",url:`${SITE_URL}/dry-hire-cardiff`,areaServed:{"@type":"City",name:"Cardiff"},provider:{"@type":"LocalBusiness","@id":`${SITE_URL}/#studio`,name:"Silkcrayon Studios",url:SITE_URL}};
  return <main className="marketingSite dryHirePage"><SiteHeader/><script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(schema)}}/>
   <section className="dryHireHero"><div className="container"><p className="eyebrow">Recording studio dry hire · Cardiff Bay</p><h1>Your session.<br/>Your engineer.<br/><span>Our studio.</span></h1><p className="lede">Use the Silkcrayon recording space without a Silkcrayon engineer. Built for producers, engineers and experienced artists who already know how they want to work.</p><div className="dryHirePrice"><b>{dryHireRate}</b><span>/ hour<br/><small>2-hour minimum · {formatGBP(priceFor(SERVICES["dry-hire"],120))}</small></span></div><div className="actions"><Link className="button primary" href="/booking?service=dry-hire">Book dry hire →</Link><Link className="button outline" href="/dry-hire-terms">Read the terms</Link></div></div></section>
   <section className="section"><div className="container dryHireIntro"><div><p className="eyebrow">Engineer-free studio hire</p><h2>Take the room.<br/>Run the session your way.</h2></div><p>Dry hire is for people who do not need Silkcrayon engineering. Bring your own engineer, producer or operate the session yourself. You get the studio environment, booth and installed equipment while keeping control of your workflow.</p><p><b>Lead hirer must be 18+.</b> If you are not already verified, Silkcrayon will send a secure photo-ID check after booking. The ID image is deleted after verification.</p></div></section>

@@ -1,12 +1,13 @@
+import { publicMetadata } from "../../lib/publicMetadata";
 import Link from "next/link";
 import SiteHeader from "../../components/SiteHeader";
 import Reveal from "../../components/Reveal";
 
-export const metadata={
- title:"Getting to Silkcrayon Studios | Cardiff Bay",
- description:"Directions and arrival information for Silkcrayon Studios at Portland House, Cardiff Bay, including the Bute Street and West Bute Street entrances and parking guidance.",
- alternates:{canonical:"https://silkcrayon.com/getting-here"}
-};
+export const metadata = publicMetadata(
+  "/getting-here",
+  "Find the Studio at Portland House",
+  "Find the studio entrance in the lane through Portland House, Cardiff Bay. See the entrance photo, directions and parking information."
+);
 
 export default function GettingHere(){
  return <main className="marketingSite gettingHerePage"><SiteHeader/>

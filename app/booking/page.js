@@ -1,3 +1,4 @@
+import { publicMetadata } from "../../lib/publicMetadata";
 import "./booking.css";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -6,7 +7,11 @@ import ScrollToTop from "../../components/ScrollToTop";
 import {getLivePromotions,publicPromotion} from "../../lib/promotions";
 import {getStudioSettings} from "../../lib/studioSettings";
 
-export const metadata = { title: "Book — Silkcrayon Studios" };
+export const metadata = publicMetadata(
+  "/booking",
+  "Book Studio Time in Cardiff",
+  "Choose your session, date and start time in Cardiff Bay. Check the total for recording, voiceover or dry hire before you pay."
+);
 export const dynamic="force-dynamic";
 export default async function BookingPage() {
   const promotions=(await getLivePromotions()).filter(p=>p.show_on_booking && !String(p.code||" ").toLowerCase().includes("relaunch")).map(publicPromotion);
