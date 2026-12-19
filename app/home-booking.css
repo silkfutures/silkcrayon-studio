@@ -1,108 +1,100 @@
-/* Keep type and actions outside the photograph at every width. */
-.homePage { --edge: max(32px, calc((100vw - var(--max)) / 2)); }
-.homePage section[id] { scroll-margin-top: 75px; }
-.homePage .recordIntro {
-  display: grid;
-  grid-template-columns: 54fr 46fr;
-  width: min(100%, 1550px);
-  margin-inline: auto;
-  padding-top: 86px;
-  background: var(--bg);
+/* The desk and writing portrait are alternate crops for one, full-bleed opening. */
+.homePage section[id] { scroll-margin-top: 76px; }
+.homePage .siteHeader:not(.isScrolled):not(.menuOpen) {
+  background: linear-gradient(180deg,rgba(4,4,6,.87),rgba(4,4,6,.48) 65%,transparent);
+  border: 0;
 }
-.recordCopy { align-self: center; min-width: 0; padding: clamp(64px, 7vw, 108px) 28px clamp(60px, 6vw, 96px) min(var(--edge),185px); }
-.recordCopy .eyebrow { font-size: clamp(11px,.9vw,13px); letter-spacing: .17em; margin-bottom: 24px; }
-.recordCopy h1 { font-size: clamp(33px,4.23vw,63px); font-weight: 700; letter-spacing: -.057em; line-height: 1.055; margin: 0; text-wrap: balance; }
-.recordCopy h1 span { display: block; color: var(--accent); }
-.recordLead { max-width: 46ch; line-height: 1.56; margin: 26px 0; color: #d7d2db; font-size: clamp(17px,1.4vw,20px); }
-.recordRate { font-size: 17px; color: #e6e0eb; margin: 0 0 22px; }
-.recordRate strong { color: white; }
-.recordRate span { color: var(--accent); margin-inline: 4px; }
-.recordPhoto { position: relative; overflow: hidden; background: #14121a; }
-.recordPhoto img { object-fit: cover; object-position: 82% 50%; }
-.recordActions { display: flex; align-items: center; gap: 12px 28px; flex-wrap: wrap; }
-.homePage a.recordButton {
-  display: inline-flex; min-height: 54px; align-items: center; justify-content: center; gap: 16px;
-  padding: 14px 25px; border-radius: 40px; background: var(--accent); color: #0b0810;
-  font-size: 16px; line-height: 1.3; font-weight: 700; text-decoration: none;
+.homePage .heroV12.recordIntro {
+  position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: center;
+  background: #050505; min-height: 100svh; height: auto; max-height: none;
+  padding: 0;
 }
-.homePage a.recordButton:hover { background: #d6b6ff; }
-.homePage a.recordLink, .studioPlaylist a { font-size: 15px; color: var(--text); font-weight: 600; text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1px; }
-.homePage a.recordLink:hover, .studioPlaylist a:hover, .homePage a.bandLink:hover { color: var(--accent); }
-.recordCopy .bandLink { display: inline-block; margin-top: 20px; color: #c5bdce; font-size: 14px; }
-.artistNote { border-block: 1px solid var(--line); background: #0e0b11; }
-.artistNote figure { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 28px 0; }
-.artistNote blockquote { margin: 0; font-size: clamp(16px,1.35vw,20px); line-height: 1.5; font-weight: 500; letter-spacing: -.015em; }
-.artistNote figcaption { flex: none; font-size: 14px; color: #d6ccdf; }
-.artistNote figcaption a.recordLink { color: var(--accent); font-size: 14px; }
-.recordSection { padding-block: clamp(54px,6.8vw,98px); }
-.homePage .recordSection h2, .homePage #first-session h2 { font-size: clamp(34px,4.15vw,58px); letter-spacing: -.048em; line-height: 1.06; margin: 0 0 26px; text-wrap: balance; }
-.recordOptions { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); margin-top: 39px; border-block: 1px solid var(--line); }
-.recordOptions article { display: flex; flex-direction: column; align-items: flex-start; padding: 35px 8%; }
-.recordOptions article:first-child { padding-left: 0; }
-.recordOptions article:last-child { padding-right: 0; }
-.recordOptions article+article { border-left: 1px solid var(--line); }
-.recordOptions h3 { margin: 0; font-size: clamp(21px,2vw,28px); letter-spacing: -.035em; line-height: 1.15; }
-.recordOptions p, .studioPair > div > p:not(.eyebrow) { font-size: 17px; line-height: 1.62; color: #c8c2d0; margin: 16px 0 23px; }
-.recordOptions strong { margin: auto 0 16px; font-size: 16px; }
-.homePage .recordOptions a.recordLink,.recordExtras a { color: var(--accent); text-decoration: none; }
-.recordExtras { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 34px; margin-top: 26px; font-size: 15px; font-weight: bold; }
-.recordExtras a:first-child { margin-right:auto; color: white; }
-.recordExtras a:hover,.homePage .recordOptions a.recordLink:hover { text-decoration: underline; text-underline-offset: 5px; }
-.studioFeature { background: #110d16; }
-.studioPair { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: clamp(35px,6vw,88px); align-items: center; }
-.studioPair .recordRoom { width: 100%; height: auto; aspect-ratio: 1.25; object-fit: cover; }
-.studioPlaylist { display: grid; grid-template-rows: 352px auto; align-items: start; gap: 14px; }
-.studioPlaylist iframe { display: block; border: none; border-radius: 12px; }
-.studioPlaylist a { grid-row: 2; justify-self: start; }
-.recordClose { text-align: center; }
-.recordClose .recordActions { justify-content: center; }
-@media(max-width:1100px) {
-  .recordPhoto img { object-position: 86% 50%; }
-  .recordCopy { padding-inline: 26px 20px; }
-  .recordActions { gap: 12px 18px; }
-  .homePage a.recordButton { padding-inline: 20px; font-size: 15px; }
+.homePage .studioHeroPhoto, .homePage .heroV12 .heroShade {
+  position: absolute; inset: 0; display: block; pointer-events: none;
 }
-@media(max-width:980px) {
-  .homePage .recordIntro { padding-top: 68px; }
-  .recordCopy h1 { font-size: 4.4vw; }
-  .recordCopy .eyebrow { letter-spacing: .13em; }
-  .recordLead { font-size: 16px; margin: 21px 0; }
-  .recordOptions p,.studioPair > div > p:not(.eyebrow) { font-size: 16px; }
-  .recordOptions strong { font-size: 15px; }
+.studioHeroPhoto img { width: 100%; height: 100%; display: block; object-fit: cover; object-position: 46% 42%; }
+.homePage .heroV12 .heroShade {
+  background: linear-gradient(90deg,rgba(3,3,6,.87) 0%,rgba(3,3,6,.68) 33%,rgba(3,3,6,.45) 49%,rgba(3,3,6,.04) 65%),
+              linear-gradient(0deg,#050505 0%,rgba(3,3,5,.28) 23%,transparent 58%);
 }
-@media(max-width:760px) {
-  .homePage .recordIntro { display: flex; flex-direction: column; padding-top: 64px; }
-  .recordPhoto { order: -1; width: 100%; height: clamp(156px, 46vw, 285px); }
-  .recordPhoto img { object-position: 50% 48%; }
-  .recordCopy { width: 100%; padding: 28px 5.1vw 26px; }
-  .recordCopy .eyebrow { display: none; }
-  .recordCopy h1 { font-size: clamp(28px,8.85vw,58px); line-height: 1.055; letter-spacing: -.055em; }
-  .recordLead { font-size: 16px; line-height: 1.47; margin: 17px 0; }
-  .recordRate { font-size: 15px; margin: 0 0 16px; }
-  .recordRate span { margin-inline: 1px; }
-  .recordCopy .bandLink { margin-top: 10px; padding: 6px 0; font-size: 13px; }
-  .recordActions { row-gap: 0; }
-  .artistNote figure { flex-direction: column; align-items: start; gap: 12px; padding: 23px 0; }
-  .recordOptions,.studioPair { grid-template-columns: minmax(0,1fr); }
-  .recordOptions { margin-top: 25px; }
-  .recordOptions article { padding: 26px 0; }
-  .recordOptions article+article { border-left: none; border-top: 1px solid var(--line); }
-  .recordOptions h3 { font-size: 24px; }
-  .recordOptions p { margin: 10px 0 15px; }
-  .recordOptions strong { margin-bottom: 10px; }
-  .recordOptions a.recordLink,.recordExtras a { min-height: 44px; display: inline-flex; align-items: center; }
-  .recordExtras { display: grid; gap: 0; margin-top: 14px; }
-  .studioPair .recordRoom { aspect-ratio: 1.45; }
-  .homePage .recordSection h2,.homePage #first-session h2 { margin-bottom: 19px; }
+.homePage .heroV12:after { display: none; }
+.homePage .heroV12 .heroContent { padding: clamp(115px,14svh,160px) 0 clamp(52px,7svh,95px); }
+.homePage .heroV12 .heroEyebrow { font-size: 12px; letter-spacing: .22em; margin: 0 0 24px; color: #dbbaff; }
+.homePage .heroV12 h1 { font-size: clamp(46px,6vw,85px); max-width: none; line-height: .97; letter-spacing: -.057em; margin: 0; }
+.homePage .heroV12 h1 span { display: block; color: var(--accent); }
+.homePage .heroV12 .phoneBreak { display: none; }
+.homePage .heroV12 .lede { color: #f3eff6; font-size: clamp(17px,1.45vw,21px); max-width: min(46vw,540px); margin: 24px 0; line-height: 1.5; }
+.homePage .heroBooking { max-width: min(420px, 47vw); }
+.homePage .sessionRate { margin: 0 0 14px; font-size: 16px; color: #f2eafa; }
+.homePage .sessionRate strong { color: #fff; }
+.homePage .heroBooking>.button { width: 100%; min-height: 54px; justify-content: center; gap: 12px; font-size: 16px; }
+.studioHeroLinks { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0 14px; margin-top: 8px; }
+.studioHeroLinks a { font-size: 14px; min-height: 44px; display: inline-flex; align-items: center; color: #eee9f2; font-weight: 600; }
+.studioHeroLinks a:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 5px; }
+.homePage .homeOffer { color: #e4caff; }
+.homePage .heroV12 :is(.heroEyebrow,h1,.lede) { animation: none; }
+.homePage .imageStack img { height: auto; }
+.homePage .sessionGallery { grid-template-columns: minmax(0, 1.09fr) minmax(0,1fr); align-items: stretch; }
+.homePage .sessionGallery .sessionPortrait { display: block; min-height: 0; position: relative; grid-column: 2; grid-row: 1 / span 2; }
+.homePage .sessionPortrait img { position: absolute; inset: 0; height: 100%; object-fit: cover; object-position: 62% center; }
+.homePage .studioPlaylist { display: grid; grid-template-rows: 352px auto; gap: 12px; }
+.homePage .studioPlaylist iframe { display: block; border: 0; border-radius: 12px; }
+.homePage .studioPlaylist a { grid-row: 2; justify-self: start; color: var(--accent); font-size: 15px; }
+.homePage .serviceCta { flex-wrap: wrap; align-items: flex-start; }
+.homePage .serviceCta .textLink { min-height: 44px; align-items: center; }
+@media (min-width:701px) and (max-width:980px) {
+  .homePage .heroV12 h1 { font-size: 6.35vw; }
+  .homePage .heroV12 .lede { max-width: 51vw; }
+  .homePage .heroV12 .heroContent { padding-top: 102px; padding-bottom: 28px; }
+  .homePage .heroBooking { max-width: 48vw; }
+  .homePage .serviceRow { grid-template-columns: 35px 1fr 200px; gap: 12px; }
 }
-@media(max-width:490px) {
-  .recordActions { flex-direction: column; align-items: stretch; text-align: center; }
-  .recordActions a.recordLink { display: flex; justify-content: center; align-items: center; min-height: 46px; }
-  .recordCopy .bandLink { display: block; margin: 0; text-align: center; }
-  .homePage a.recordButton { min-height: 50px; }
+@media (max-width:700px) {
+  .homePage .heroV12.recordIntro { align-items: flex-end; }
+  .homePage .studioHeroPhoto { bottom: auto; height: min(160vw,80svh); }
+  .homePage .studioHeroPhoto img { object-position: 76% 29%; }
+  .homePage .studioHeroPhoto:after {
+    content:""; position:absolute; inset:0;
+    background: linear-gradient(180deg, transparent 21%, rgba(5,5,5,.10) 38%, rgba(5,5,5,.56) 58%, #050505 100%);
+  }
+  .homePage .heroV12 .heroShade {
+    background: linear-gradient(90deg,rgba(5,5,5,.58) 0%,rgba(5,5,5,.27) 42%, transparent 77%);
+  }
+  .homePage .heroV12 .heroContent { width: 89.5%; padding: min(73vw,37svh) 0 max(12px,env(safe-area-inset-bottom)); }
+  .homePage .heroV12 .heroEyebrow { font-size: 11px; letter-spacing: .16em; margin: 0 0 16px; }
+  .homePage .heroV12 h1 { font-size: clamp(40px,min(14.5vw,7.5svh),76px); line-height: .94; letter-spacing: -.055em; text-shadow: 0 2px 15px #0505054f; }
+  .homePage .heroV12 .phoneBreak { display: initial; }
+  .homePage .heroV12 .lede { margin: 18px 0; font-size: 16px; line-height: 1.48; max-width: 43ch; }
+  .homePage .heroBooking { max-width: none; }
+  .homePage .heroBooking > .button { min-height: 50px; font-size: 16px; }
+  .homePage .sessionRate { margin: 0 0 13px; font-size: 15px; }
+  .studioHeroLinks { margin-top: 4px; }
+  .studioHeroLinks a { font-size: 13px; }
+  .homePage .sessionGallery { grid-template-columns: 1fr; gap: 16px; }
+  .homePage .sessionGallery .sessionPortrait { grid-column: auto; grid-row: auto; }
+  .homePage .sessionPortrait img { position: static; height: auto; aspect-ratio: 3 / 2; }
+  .homePage .serviceCta { flex-direction: column; gap: 0; }
 }
-@media(max-width:360px) {
-  .recordCopy { padding-block: 20px 15px; }
-  .recordLead { font-size: 15px; margin: 14px 0; }
-  .recordRate { font-size: 14px; }
+@media (max-width:700px) and (max-height:740px) {
+  .homePage .heroV12 .heroContent { padding-top: 35svh; padding-bottom: max(5px,env(safe-area-inset-bottom)); }
+  .homePage .heroV12 .lede { font-size: 15px; line-height: 1.4; margin: 13px 0; }
+  .homePage .heroV12 .heroEyebrow { margin-bottom: 12px; }
+  .homePage .sessionRate { font-size: 14px; margin-bottom: 10px; }
+}
+
+/* Keep each price and its qualifiers together, independent of the old meta grid. */
+.homePage .homeServiceFooter{display:flex;flex-direction:column;align-items:flex-end;gap:12px;padding-top:6px}
+.homePage .homeServicePrice{min-width:0;text-align:right}
+.homePage .homeServicePrice>strong{display:block;font-size:14px;line-height:1.5}
+.homePage .homeServicePrice>small{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px 14px;margin-top:4px;font-size:12px;line-height:1.5;color:var(--muted)}
+.homePage .homeServicePrice small b{color:var(--accent);font-weight:500}
+.homePage .homeServiceFooter>a{display:inline-flex;align-items:center;min-height:44px;color:var(--accent);font-size:14px;font-weight:700;white-space:nowrap}
+@media(max-width:700px){
+ .homePage .serviceRow{grid-template-columns:minmax(0,1fr);gap:16px;padding:28px 0}
+ .homePage .serviceNumber{display:none}
+ .homePage .serviceRow h3{font-size:28px;line-height:1.2;margin-bottom:10px}
+ .homePage .serviceRow p{font-size:15px;line-height:1.65}
+ .homePage .homeServiceFooter{flex-direction:row;justify-content:space-between;align-items:center;gap:16px;padding-top:0}
+ .homePage .homeServicePrice{text-align:left}
+ .homePage .homeServicePrice>small{justify-content:flex-start}
 }
