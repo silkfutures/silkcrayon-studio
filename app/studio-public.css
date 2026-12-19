@@ -24,10 +24,10 @@
 @media (min-width:761px) {
   .marketingSite .siteFooter { padding-bottom: 95px; }
 }
-body:has(.homePage .siteHeader:not(.isScrolled)) .homePage .mobileBookBar { display:none; }
-body:has(.homePage .siteHeader:not(.isScrolled)) .studioContact { display: none; }
-body:has(.googleConsent) .studioContact,
-body:has(.googleConsent) .marketingSite .mobileBookBar,
+body:has(.homePage .siteHeader:not(.pastIntro)) .homePage .mobileBookBar { display:none; }
+body:has(.homePage .siteHeader:not(.pastIntro)) .studioContact { display: none; }
+body:has(.googleConsent:not(.inlineConsent)) .studioContact,
+body:has(.googleConsent:not(.inlineConsent)) .marketingSite .mobileBookBar,
 .navLocked .googleConsent { display: none; }
 body:has(.googleConsent:not(.inlineConsent)) { padding-bottom: 155px; }
 body:has(.googleConsent:not(.inlineConsent)) :is(input,textarea,select,button) { scroll-margin-bottom: 180px; }
