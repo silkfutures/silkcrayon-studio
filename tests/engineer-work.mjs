@@ -1,3 +1,4 @@
+import {loadRecentSessionReports} from '../lib/recentSessionReports.js';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
@@ -301,3 +302,15 @@ const emailTemplates={lowBalanceEmail:()=>({subject:'low balance',html:''}),payo
  assert.equal(db.tables.bookings[0].engineer_user_id,'benny');
 }
 console.log('Engineer offers & payouts tests passed');
+
+// Owner dashboard includes team reports; non-owner accounts remain self-scoped.
+for(const role of ['owner','engineer']){
+ const operations=[];
+ const query={select(v){operations.push(['select',v]);return this},order(...v){operations.push(['order',...v]);return this},limit(v){operations.push(['limit',v]);return this},eq(...v){operations.push(['eq',...v]);return this}};
+ loadRecentSessionReports({from(table){assert.equal(table,'session_reports');return query}},{profile:{role},user:{id:'signed-in-user'}});
+ assert.deepEqual(operations.filter(x=>x[0]==='eq'),role==='owner'?[]:[['eq','submitted_by_user_id','signed-in-user']]);
+ assert.deepEqual(operations.find(x=>x[0]==='limit'),['limit',role==='owner'?12:3]);
+ assert(operations.find(x=>x[0]==='select')[1].split(',').includes('engineer'));
+ assert.deepEqual(operations.find(x=>x[0]==='order'),['order','created_at',{ascending:false}]);
+}
+console.log('Owner team report visibility and engineer isolation passed.');
