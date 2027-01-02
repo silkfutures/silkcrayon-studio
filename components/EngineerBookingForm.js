@@ -1,4 +1,5 @@
 "use client";
+import {londonToday} from '../lib/time';
 import {STANDARD_STUDIO_HOURLY_PENCE} from "../lib/recordingOffer";
 import {formatGBP} from "../lib/services";
 import {useState} from 'react';
@@ -33,7 +34,7 @@ export default function EngineerBookingForm(){
    <label>Artist name<input required value={artistName} onChange={e=>setArtistName(e.target.value)} maxLength={150}/></label>
    <label>Email<input required type="email" value={email} onChange={e=>setEmail(e.target.value)}/></label>
    <label>Phone (optional)<input value={phone} onChange={e=>setPhone(e.target.value)}/></label>
-   <label>Session date<input type="date" required min={new Date().toISOString().slice(0,10)} value={date} onChange={e=>setDate(e.target.value)}/></label>
+   <label>Session date<input type="date" required min={londonToday()} value={date} onChange={e=>setDate(e.target.value)}/></label>
    <label>Start time<select value={start} onChange={e=>setStart(e.target.value)}>{Array.from({length:48},(_,i)=>{const total=i*30;const v=`${String(Math.floor(total/60)).padStart(2,'0')}:${String(total%60).padStart(2,'0')}`;return <option key={v} value={v}>{v}</option>})}</select></label>
    <label>Duration<select value={hours} onChange={e=>setHours(Number(e.target.value))}>{[1,2,3,4,5,6,7,8].map(duration=><option key={duration} value={duration}>{duration} {duration===1?'hour':'hours'}</option>)}</select></label>
   </div>
