@@ -4,31 +4,11 @@ import {requireStaff} from '../../../lib/auth';
 import {getAdminDb} from '../../../lib/supabase';
 import {EngineerHeader,EngineerBottomNav} from '../../../components/EngineerShell';
 import AdminNav from '../../../components/AdminNav';
-import {formatUkDate,formatUkMonth} from '../../../lib/dates';
+import {formatUkDate} from '../../../lib/dates';
+import {validDate,addDays,monthBounds,weekdayMonday,viewHref,titleFor,rangeFor,shiftAnchor} from '../../../lib/calendarView';
 import {calendarFeedUrl,webcalUrl} from '../../../lib/calendarFeed';
 import AppleCalendarConnections from '../../../components/AppleCalendarConnections';
 export const dynamic='force-dynamic';
-
-function validDate(v){return /^\d{4}-\d{2}-\d{2}$/.test(String(v||''))}
-function addDays(dateStr,days){const d=new Date(`${dateStr}T12:00:00Z`);d.setUTCDate(d.getUTCDate()+days);return d.toISOString().slice(0,10)}
-function monthBounds(dateStr){const ym=dateStr.slice(0,7),[y,m]=ym.split('-').map(Number),last=new Date(Date.UTC(y,m,0)).getUTCDate();return {start:`${ym}-01`,end:`${ym}-${String(last).padStart(2,'0')}`,days:last,ym}}
-function weekdayMonday(date){const d=new Date(`${date}T12:00:00Z`).getUTCDay();return (d+6)%7}
-function weekStart(date){return addDays(date,-weekdayMonday(date))}
-function viewHref(view,date){return `/admin/calendar?view=${view}&date=${date}`}
-function titleFor(view,anchor,start,end){
- if(view==='month')return formatUkMonth(anchor.slice(0,7));
- if(view==='week')return `Week of ${formatUkDate(start,{short:true})}`;
- return `${formatUkDate(start,{short:true})} – ${formatUkDate(end,{short:true})}`;
-}
-function rangeFor(view,anchor){
- if(view==='month'){const m=monthBounds(anchor);return {...m,navStep:'month'}}
- if(view==='agenda')return {start:anchor,end:addDays(anchor,13),days:14,navStep:14};
- const start=weekStart(anchor);return {start,end:addDays(start,6),days:7,navStep:7};
-}
-function shiftAnchor(view,anchor,dir){
- if(view==='month'){const [y,m]=anchor.slice(0,7).split('-').map(Number),day=Math.min(Number(anchor.slice(8,10)),28),d=new Date(Date.UTC(y,m-1+dir,day));return d.toISOString().slice(0,10)}
- return addDays(anchor,(view==='agenda'?14:7)*dir);
-}
 
 async function loadStudioBusy(db,start,end,engineerId,now){
  const data=[];
@@ -80,15 +60,16 @@ export default async function CalendarPage({searchParams}){
   cells=[...Array(firstPad).fill(null),...Array.from({length:m.days},(_,i)=>`${m.ym}-${String(i+1).padStart(2,'0')}`)];
   while(cells.length%7)cells.push(null);
  }else cells=Array.from({length:days},(_,i)=>addDays(start,i));
- const prev=shiftAnchor(view,anchor,-1),next=shiftAnchor(view,anchor,1);
+ const prev=shiftAnchor(view,anchor,-1),next=shiftAnchor(view,anchor,1),viewDate=validDate(sp?.date)?anchor:undefined;
  const event=(item)=>item.kind==='blockout'
   ?<div className="calendarEvent blockout" key={item.id}><b>{String(item.start_time).slice(0,5)}–{String(item.end_time).slice(0,5)}{item.endsNextDay?' (+1 day)':''}</b><span>{item.reason||'Blocked'}</span></div>
   :<Link href={`/admin/engineer/session/${item.id}`} className="calendarEvent" key={item.id}><b>{String(item.start_time).slice(0,5)}–{String(item.end_time).slice(0,5)}{item.endsNextDay?' (+1 day)':''}</b><span>{item.customers?.artist_name||item.customers?.full_name}</span><small>{item.service_name} · {item.payment_status==='paid'?'Paid':'Payment due'} · {item.engineer_user_id?(item.assigned_engineer||'Assigned'):'UNASSIGNED'}</small></Link>;
  return <main className={eng?'engApp calendarApp':'adminPage calendarApp'}>
   {eng?<EngineerHeader profile={ctx.profile} eyebrow="Calendar"/>:<header className="adminHeader"><div><p className="eyebrow">Studio schedule</p><h1>Calendar.</h1><p className="muted">Switch between the week, month and a simple upcoming agenda.</p></div><AdminNav profile={ctx.profile}/></header>}
+  <p className="muted calendarTodayLabel">Today · {formatUkDate(today,{year:true})} · UK time</p>
   <section className={eng?'engWelcome compact':'adminSection calendarTop'}>
    <div className="calendarMonthNav"><Link href={viewHref(view,prev)}>←</Link><div><p className="eyebrow">{view} view</p><h2>{titleFor(view,anchor,start,end)}</h2></div><Link href={viewHref(view,next)}>→</Link></div>
-   <div className="calendarTopRight"><div className="calendarViewToggle" aria-label="Calendar view"><Link className={view==='week'?'active':''} href={viewHref('week',anchor)}>Week</Link><Link className={view==='month'?'active':''} href={viewHref('month',anchor)}>Month</Link><Link className={view==='agenda'?'active':''} href={viewHref('agenda',anchor)}>Agenda</Link></div><div className="calendarActions"><Link className="button outline" href={viewHref(view,today)}>Today</Link><Link className="button primary" href={eng?'/admin/engineer/book':'/admin/bookings/new'}>+ New booking</Link><Link className="button outline" href="/admin/sessions">Session reports</Link></div></div>
+   <div className="calendarTopRight"><div className="calendarViewToggle" aria-label="Calendar view"><Link className={view==='week'?'active':''} href={viewHref('week',viewDate)}>Week</Link><Link className={view==='month'?'active':''} href={viewHref('month',viewDate)}>Month</Link><Link className={view==='agenda'?'active':''} href={viewHref('agenda',viewDate)}>Agenda</Link></div><div className="calendarActions"><a className="button outline" href={viewHref(view)}>Today</a><Link className="button primary" href={eng?'/admin/engineer/book':'/admin/bookings/new'}>+ New booking</Link><Link className="button outline" href="/admin/sessions">Session reports</Link></div></div>
   </section>
   {eng&&<p className="muted">Your assigned sessions show their details. Other bookings appear as Studio booked; blocked times appear as Studio unavailable. All times are UK local time.</p>}
   {view==='agenda'?<section className={eng?'engSection calendarAgenda':'adminSection calendarAgenda'}>{cells.map(date=><div className={`agendaDay ${date===today?'today':''}`} key={date}><div className="agendaDate"><small>{new Date(`${date}T12:00:00Z`).toLocaleDateString('en-GB',{weekday:'short'}).toUpperCase()}</small><b>{formatUkDate(date)}</b></div><div className="agendaItems">{(byDate[date]||[]).length?(byDate[date]||[]).map(event):<span className="agendaEmpty">No sessions</span>}</div></div>)}</section>:<section className={eng?'engSection':'adminSection'}>

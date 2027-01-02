@@ -8,7 +8,19 @@ export default function PwaRegister() {
     let controller = workers.controller;
     let refreshing = false;
     let disposed = false;
+    let registration;
+    let updating = false;
+    let lastUpdate = Date.now();
     let timer;
+
+    function checkForUpdate() {
+      if (disposed || !registration || updating || document.hidden || navigator.onLine === false) return;
+      // iOS can deliver several resume events together. Registration also checks once on mount.
+      if (Date.now() - lastUpdate < 60 * 1000) return;
+      lastUpdate = Date.now();
+      updating = true;
+      Promise.resolve().then(() => registration.update()).catch(() => {}).finally(() => { updating = false; });
+    }
 
     function onChange() {
       const previous = controller;
@@ -20,13 +32,16 @@ export default function PwaRegister() {
     }
 
     workers.addEventListener("controllerchange", onChange);
+    document.addEventListener("visibilitychange", checkForUpdate);
+    window.addEventListener("pageshow", checkForUpdate);
+    window.addEventListener("online", checkForUpdate);
     // Registration already checks for updates. Don't race it with a second fetch.
-    workers.register("/sw.js?v=20.4.7", { updateViaCache: "none" })
-      .then(registration => {
+    workers.register("/sw.js?v=20.12.43", { updateViaCache: "none" })
+      .then(result => {
         if (disposed) return;
-        timer = setInterval(() => {
-          if (navigator.onLine !== false) registration.update().catch(() => {});
-        }, 60 * 60 * 1000);
+        registration = result;
+        lastUpdate = Date.now();
+        timer = setInterval(checkForUpdate, 60 * 60 * 1000);
       })
       .catch(() => {}); // Browsing and booking work without offline support.
 
@@ -34,6 +49,9 @@ export default function PwaRegister() {
       disposed = true;
       clearInterval(timer);
       workers.removeEventListener("controllerchange", onChange);
+      document.removeEventListener("visibilitychange", checkForUpdate);
+      window.removeEventListener("pageshow", checkForUpdate);
+      window.removeEventListener("online", checkForUpdate);
     };
   }, []);
   return null;
