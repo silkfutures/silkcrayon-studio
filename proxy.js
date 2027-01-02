@@ -1,7 +1,11 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse } from 'next/server';
+import { canonicalRedirectUrl } from './lib/canonicalRedirect.js';
 
 export async function proxy(request) {
+  const canonical = canonicalRedirectUrl(request);
+  if (canonical) return NextResponse.redirect(canonical, 308);
+
   const path = request.nextUrl.pathname;
   const isAdmin = path.startsWith('/admin');
   const isAdminApi = path.startsWith('/api/admin');
@@ -34,4 +38,9 @@ export async function proxy(request) {
   return response;
 }
 
-export const config = { matcher: ['/admin/:path*', '/api/admin/:path*'] };
+export const config = {
+  matcher: [
+    '/((?!api(?:/|$)|_next(?:/|$)|images(?:/|$)|icons(?:/|$)|favicon\\.ico$|sw\\.js$|manifest\\.webmanifest$).*)',
+    '/api/admin/:path*'
+  ]
+};
